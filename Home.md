@@ -5,37 +5,88 @@ Besides the main generator library itself, there are a few modules providing som
 
 _There may be other available modules outside of this repository. Refer to the main [README](https://github.com/victools/jsonschema-generator/blob/master/README.md) for the list of known modules._
 
+***
+
 **Table of Contents**
-- [1. JSON Schema Generator](#1-json-schema-generator)
-- [2. Jackson Module](#2-jackson-module)
-- [3. Javax Validation Module](#3-javax-validation-module)
-- [4. Swagger 1.5 Module](#4-swagger-15-module)
-- [5. Motivation](#5-motivation)
+
+[1. JSON Schema Generator](#1-json-schema-generator)  
+[2. Jackson Module](#2-jackson-module)  
+[3. Javax Validation Module](#3-javax-validation-module)  
+[4. Swagger 1.5 Module](#4-swagger-15-module)  
+[5. Motivation](#5-motivation)  
+
+***
 
 ## 1. JSON Schema Generator
 The [victools:jsonschema-generator](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator) aims at allowing the generation of JSON Schema (Draft 7 or Draft 2019-09) to document Java code.
 This is expressly not limited to _JSON_ but also allows for a Java API to be documented (i.e. including methods and the associated return values).
 
-### 1.1 Configuration
-_to come_
+### 1.1 Configuration through Options
+_to come: `OptionPreset`s and standard `Option`s_
+
+### 1.2 Configuration through Modules
+_to come: what are modules for and reference to examples_
+
+### 1.3 Individual Configurations
+_to come: individual attribute resolvers_
+
+### 1.4 Advanced Configurations
+_to come: Custom Definitions and Attribute Overrides_
 
 ## 2. Jackson Module
-The [victools:jsonschema-module-jackson](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-jackson) provides a number of standard configurations for deriving JSON Schema attributes from `jackson` annotations (e.g. "description", property name overrides, what properties to ignore) as well as looking up appropriate (annotated) subtypes.
+### 2.1 Features
+The [victools:jsonschema-module-jackson](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-jackson) provides a number of standard configurations for deriving JSON Schema attributes from `jackson` annotations as well as looking up appropriate (annotated) subtypes.
 
-### 2.1 Configuration
-_to come_
+_more details to come_
+
+### 2.2 Usage
 
 ## 3. Javax Validation Module
-The [victools:jsonschema-module-javax-validation](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-javax-validation) provides a number of standard configurations for deriving JSON Schema attributes from `javax.validation` annotations (e.g. which properties are nullable or not, their "minimum"/"maximum", "minItems"/"maxItems", "minLength"/"maxLength").
+### 3.1 Features
+The [victools:jsonschema-module-javax-validation](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-javax-validation) provides a number of standard configurations for deriving JSON Schema attributes from `javax.validation` annotations.
 
-### 3.1 Configuration
-_to come_
+_more details to come_
+
+### 3.2 Validation Groups
+_more details to come_
+
+### 3.3 Usage
 
 ## 4. Swagger 1.5 Module
-The [victools:jsonschema-module-swagger-1.5](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-swagger-1.5) provides a number of standard configurations for deriving JSON Schema attributes from `swagger` (1.5.x) annotations (e.g. "description", property name overrides, what properties to ignore, their "minimum"/"maximum", "const"/"enum").
+### 4.1 Features
+The [victools:jsonschema-module-swagger-1.5](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-swagger-1.5) provides a number of standard configurations for deriving JSON Schema attributes from `swagger` (1.5.x) annotations.
 
-### 4.1 Configuration
-_to come_
+1. Set a field/method's "description" as per `@ApiModelProperty(value = ...)`
+2. Set a type's "title" as per `@ApiModel(value = ...)` unless `SwaggerOption.NO_APIMODEL_TITLE` was provided (i.e. this is an "opt-out")
+3. Set a type's "description" as per `@ApiModel(description = ...)` unless `SwaggerOption.NO_APIMODEL_DESCRIPTION` was provided (i.e. this is an "opt-out")
+4. Ignore a field/method if `@ApiModelProperty(hidden = true)` and `SwaggerOption.IGNORING_HIDDEN_PROPERTIES` was provided (i.e. this is an "opt-in")
+5. Override a field's property name as per `@ApiModelProperty(name = ...)` if `SwaggerOption.ENABLE_PROPERTY_NAME_OVERRIDES` was provided (i.e. this is an "opt-in")
+6. Indicate a number's (field/method) "minimum" (inclusive) according to `@ApiModelProperty(allowableValues = "range[...")`
+7. Indicate a number's (field/method) "exclusiveMinimum" according to `@ApiModelProperty(allowableValues = "range(...")`
+8. Indicate a number's (field/method) "maximum" (inclusive) according to `@ApiModelProperty(allowableValues = "range...]")`
+9. Indicate a number's (field/method) "exclusiveMaximum" according to `@ApiModelProperty(allowableValues = "range...)")`
+10. Indicate a field/method's "const"/"enum" as per `@ApiModelProperty(allowableValues = ...)` if it is not a numeric range declaration
+
+Schema attributes derived from `@ApiModelProperty` on fields are also applied to their respective getter methods.  
+Schema attributes derived from `@ApiModelProperty` on getter methods are also applied to their associated fields.
+
+### 4.2 Usage
+Passing into `SchemaGeneratorConfigBuilder.with(Module)`, optionally providing `SwaggerOption` values in the module's constructor.
+
+```java
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.swagger15.SwaggerModule;
+import com.github.victools.jsonschema.module.swagger15.SwaggerOption;
+```
+```java
+SwaggerModule module = new SwaggerModule(
+        SwaggerOption.ENABLE_PROPERTY_NAME_OVERRIDES,
+        SwaggerOption.IGNORING_HIDDEN_PROPERTIES
+);
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(objectMapper, SchemaVersion.DRAFT_7)
+    .with(module);
+```
 
 ## 5. Motivation
 This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
