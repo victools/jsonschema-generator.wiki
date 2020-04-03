@@ -46,7 +46,7 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | # | Standard `Option` | Behavior if included | Behavior if excluded |
 | --- | --- | --- | --- |
 |  1 | `SCHEMA_VERSION_INDICATOR` | Setting appropriate `$schema` attribute on main schema being generated | No `$schema` attribute is being added |
-|  2 | `ADDITIONAL_FIXED_TYPES` | In addition to types listed on the right, the following types are also treated specifically: `BigInteger` as `{ "type": "integer" }` schema; `BigDecimal`/`Number` as `{ "type": "number" }` schema; `LocalDate`/`LocalDateTime`/`LocalTime`/`ZonedDateTime`/`OffsetDateTime`/`OffsetTime`/`Instant`/`ZoneId`/`Date`/`Calendar`/`UUID` as `{ "type": "string" }` schema | `String`/`Character`/`char`/`CharSequence` are treated as `{ "type": "string" }` schema; `Boolean`/`boolean` are treated as `{ "type": "boolean" }` schema; `Integer`/`int`/`Long`/`long`/`Short`/`short`/`Byte`/`byte` are treated as `{ "type": "integer" }` schema; `Double`/`double`/`Float`/`float` are treated as `{ "type": "number" }` schema |
+|  2 | `ADDITIONAL_FIXED_TYPES` | In addition to types listed on the right, the following types are also treated specifically: <ul><li>`BigInteger` as `{ "type": "integer" }` schema</li><li>`BigDecimal`/`Number` as `{ "type": "number" }` schema</li><li>`LocalDate`/`LocalDateTime`/`LocalTime`/`ZonedDateTime`/`OffsetDateTime`/`OffsetTime`/`Instant`/`ZoneId`/`Date`/`Calendar`/`UUID` as `{ "type": "string" }` schema</li></ul> | <ul><li>`String`/`Character`/`char`/`CharSequence` are treated as `{ "type": "string" }` schema</li><li>`Boolean`/`boolean` are treated as `{ "type": "boolean" }` schema</li><li>`Integer`/`int`/`Long`/`long`/`Short`/`short`/`Byte`/`byte` are treated as `{ "type": "integer" }` schema</li><li>`Double`/`double`/`Float`/`float` are treated as `{ "type": "number" }` schema</li></ul> |
 |  3 | `SIMPLIFIED_ENUMS` | Treating encountered enum types as objects, but including only the `name()` method and listing the names of the enum constants as its `enum` values | - |
 |  4 | `FLATTENED_ENUMS` | Treating enountered enum types as `{ "type": "string }` schema with the names of the enum constants being listed as its `enum` values | - |
 |  5 | `FLATTENED_ENUMS_FROM_TOSTRING` | Treating enountered enum types as `{ "type": "string }` schema with the `toString()` values of the enum constants being listed as its `enum` values | - |
@@ -101,10 +101,20 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
 ### 1.2 Configuration through Modules
-_to come: what are modules for and reference to examples_
+Similar to an `OptionPreset` being a short-cut to including various `Option`s, the concept of `Module`s is a convenient way of including multiple [individual configurations](#13-individual-configurations) or even [advanced configurations](#14-advanced-configurations) (as per the following sections) at once.
+
+You can easily group your own set of configurations into a `Module` if you wish.
+However, the main intention behind `Module`s is that they are an entry-point for separate external dependencies you can "plug-in" as required via `SchemaGeneratorConfigBuilder.with(Module)`, like the few standard `Module`s documented below.
+
+_There may be other available modules outside of this repository. Refer to the main [README](https://github.com/victools/jsonschema-generator/blob/master/README.md) for the list of known modules._
 
 ### 1.3 Individual Configurations
-_to come: individual attribute resolvers_
+In order to control various attributes being set during the schema generation, you can define for each (supported) one of them individually how a respective value should be resolved. Overall, you usually have the same configuration options either for:
+- an encountered type in general via `SchemaGeneratorConfigBuilder.forTypesInGeneral()` or
+- in the context of a specific field via `SchemaGeneratorConfigBuilder.forFields()` or 
+- in the context of a specific method's return value via `SchemaGeneratorConfigBuilder.forMethods()`.
+
+_more details to come_
 
 ### 1.4 Advanced Configurations
 _to come: Custom Definitions and Attribute Overrides_
