@@ -1,1 +1,214 @@
-Welcome to the jsonschema-generator wiki!
+# Java JSON Schema Generator
+
+The [victools/jsonschema-generator](https://github.com/victools/jsonschema-generator) repository is home to multiple artifacts that are published independently to ["The Central Repository" (Sonatype)](https://central.sonatype.org/) and from there to others like "Maven Central".
+Besides the main generator library itself, there are a few modules providing some standard configurations for your convenience.
+
+_There may be other available modules outside of this repository. Refer to the main [README](https://github.com/victools/jsonschema-generator/blob/master/README.md) for the list of known modules._
+
+This documentation aims at always covering the latest released version of the `jsonschema-generator` and its (standard) modules. There is no documentation for previous versions at this stage.
+Please refer to the [CHANGELOG](https://github.com/victools/jsonschema-generator/blob/master/CHANGELOG.md) for a list of the incremental changes.
+
+***
+
+## 1. JSON Schema Generator
+The [victools:jsonschema-generator](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator) aims at allowing the generation of JSON Schema (Draft 7 or Draft 2019-09) to document Java code.
+This is expressly not limited to _JSON_ but also allows for a Java API to be documented (i.e. including methods and the associated return values).
+
+### 1.1 Configuration through Options
+The schema generation caters for a certain degree of flexibility out-of-the-box.  
+Various aspects can be toggled on/off by including or excluding respective `Option`s.
+
+| # | Standard `Option` | Behavior if included | Behavior if excluded |
+| --- | --- | --- | --- |
+|  1 | `SCHEMA_VERSION_INDICATOR` | Setting appropriate `$schema` attribute on main schema being generated | No `$schema` attribute is being added |
+|  2 | `ADDITIONAL_FIXED_TYPES` | In addition to types listed on the right, the following types are also treated specifically: <ul><li>`BigInteger` as `{ "type": "integer" }` schema</li><li>`BigDecimal`/`Number` as `{ "type": "number" }` schema</li><li>`LocalDate`/`LocalDateTime`/`LocalTime`/`ZonedDateTime`/`OffsetDateTime`/`OffsetTime`/`Instant`/`ZoneId`/`Date`/`Calendar`/`UUID` as `{ "type": "string" }` schema</li></ul> | <ul><li>`String`/`Character`/`char`/`CharSequence` are treated as `{ "type": "string" }` schema</li><li>`Boolean`/`boolean` are treated as `{ "type": "boolean" }` schema</li><li>`Integer`/`int`/`Long`/`long`/`Short`/`short`/`Byte`/`byte` are treated as `{ "type": "integer" }` schema</li><li>`Double`/`double`/`Float`/`float` are treated as `{ "type": "number" }` schema</li></ul> |
+|  3 | `SIMPLIFIED_ENUMS` | Treating encountered enum types as objects, but including only the `name()` method and listing the names of the enum constants as its `enum` values | - |
+|  4 | `FLATTENED_ENUMS` | Treating enountered enum types as `{ "type": "string }` schema with the names of the enum constants being listed as its `enum` values | - |
+|  5 | `FLATTENED_ENUMS_FROM_TOSTRING` | Treating enountered enum types as `{ "type": "string }` schema with the `toString()` values of the enum constants being listed as its `enum` values | - |
+|  6 | `SIMPLIFIED_OPTIONALS` | Treating encountered `Optional` instances as objects, but including only the `get()`, `orElse()` and `isPresent()` methods | - |
+|  7 | `FLATTENED_OPTIONALS` | Replacing encountered `Optional` instances as null-able forms of their generic parameter type | - |
+|  8 | `VALUES_FROM_CONSTANT_FIELDS` | Attempt to load the values of `static` `final` fields, serialize them via the `ObjectMapper` and include them as the respective schema's `const` value | No `const` values are populated for `static` `final` fields |
+|  9 | `PUBLIC_STATIC_FIELDS` | Include `public` `static` fields in an object's `properties` | No `public` `static` fields are included in an object's `properties` |
+| 10 | `PUBLIC_NONSTATIC_FIELDS` | Include `public` non-`static` fields in an object's `properties` | No `public` non-`static` fields are included in an object's `properties` |
+| 11 | `NONPUBLIC_STATIC_FIELDS` | Include `protected`/`private`/package-visible `static` fields in an object's `properties` | No `protected`/`private`/package-visible `static` fields are included in an object's `properties` |
+| 12 | `NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS` | Include `protected`/`private`/package-visible non-`static` fields in an object's `properties` if they have corresponding getter methods | No `protected`/`private`/package-visible non-`static` fields with getter methods are included in an object's `properties` |
+| 13 | `NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS` | Include `protected`/`private`/package-visible non-`static` fields in an object's `properties` if they don't have corresponding getter methods | No `protected`/`private`/package-visible non-`static` fields without getter methods are included in an object's `properties` |
+| 14 | `TRANSIENT_FIELDS` | Include `transient` fields in an object's `properties`, if they would otherwise be included according to the `Option`s above | No `transient` fields are included in an object's `properties` even if they would otherwise be included according to the `Option`s above |
+| 15 | `STATIC_METHODS` | Include `public` `static` methods in an object's `properties` | No `static` methods are included in an object's `properties` even if they would be included according to the `Option.VOID_METHODS` below |
+| 16 | `VOID_METHODS` | Include `public` `void` methods in an object's `properties` | No `void` methods are included in an object's `properties` even if they would be included according to the `Option.STATIC_METHODS` above |
+| 17 | `GETTER_METHODS` | Include `public` methods in an object's `properties` if a corresponding field exists that fulfills the usual naming conventions (`getX()`/`x` or `isValid()`/`valid`) | No methods are included in an object's `properties` for which a field exists that fulfills the usual naming conventions |
+| 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | Include `public` non-`static` non-`void` methods in an object's `properties` for which no field exists that fulfills the usual getter naming conventions | No non-`static`/non-`void`/non-getter methods are included in an object's `properties` |
+| 19 | `NULLABLE_FIELDS_BY_DEFAULT` | The schema `type` for a field allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a field does not allow for `null` by default unless some configuration specifically says it is null-able |
+| 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
+| 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
+| 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
+| 23 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+
+For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
+Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
+
+| # | Standard `Option` | `FULL_DOCUMENTATION` | `JAVA_OBJECT` | `PLAIN_JSON` |
+| --- | --- | --- | --- | --- |
+|  1 | `SCHEMA_VERSION_INDICATOR` | ⬜️ | ⬜️ | ✅ |
+|  2 | `ADDITIONAL_FIXED_TYPES` | ⬜️ | ⬜️ | ✅ |
+|  3 | `SIMPLIFIED_ENUMS` | ✅ | ✅ | ⬜️ |
+|  4 | `FLATTENED_ENUMS` | ⬜️ | ⬜️ | ✅ |
+|  5 | `FLATTENED_ENUMS_FROM_TOSTRING` | ⬜️ | ⬜️ | ⬜️ |
+|  6 | `SIMPLIFIED_OPTIONALS` | ✅ | ✅ | ⬜️ 
+|  7 | `FLATTENED_OPTIONALS` | ⬜️ | ⬜️ | ✅ |
+|  8 | `VALUES_FROM_CONSTANT_FIELDS` | ✅ | ✅ | ✅ |
+|  9 | `PUBLIC_STATIC_FIELDS` | ✅ | ✅ | ⬜️ |
+| 10 | `PUBLIC_NONSTATIC_FIELDS` | ✅ | ✅ | ✅ |
+| 11 | `NONPUBLIC_STATIC_FIELDS` | ✅ | ⬜️ | ⬜️ |
+| 12 | `NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS` | ✅ | ⬜️ | ✅ |
+| 13 | `NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS` | ✅ | ⬜️ | ✅ |
+| 14 | `TRANSIENT_FIELDS` | ✅ | ⬜️ | ⬜️ |
+| 15 | `STATIC_METHODS` | ✅ | ✅ | ⬜️ |
+| 16 | `VOID_METHODS` | ✅ | ✅ | ⬜️ |
+| 17 | `GETTER_METHODS` | ✅ | ✅ | ⬜️ |
+| 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | ✅ | ✅ | ⬜️ |
+| 19 | `NULLABLE_FIELDS_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
+| 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
+| 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
+| 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
+| 23 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+
+Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
+
+### 1.2 Configuration through Modules
+Similar to an `OptionPreset` being a short-cut to including various `Option`s, the concept of `Module`s is a convenient way of including multiple [individual configurations](#13-individual-configurations) or even [advanced configurations](#14-advanced-configurations) (as per the following sections) at once.
+
+You can easily group your own set of configurations into a `Module` if you wish.
+However, the main intention behind `Module`s is that they are an entry-point for separate external dependencies you can "plug-in" as required via `SchemaGeneratorConfigBuilder.with(Module)`, like the few standard `Module`s documented below.
+
+_There may be other available modules outside of this repository. Refer to the main [README](https://github.com/victools/jsonschema-generator/blob/master/README.md) for the list of known modules._
+
+### 1.3 Individual Configurations
+In order to control various attributes being set during the schema generation, you can define for each (supported) one of them individually how a respective value should be resolved. Overall, you usually have the same configuration options either for:
+- an encountered type in general via `SchemaGeneratorConfigBuilder.forTypesInGeneral()` or
+- in the context of a specific field via `SchemaGeneratorConfigBuilder.forFields()` or 
+- in the context of a specific method's return value via `SchemaGeneratorConfigBuilder.forMethods()`.
+
+_more details to come_
+
+### 1.4 Advanced Configurations
+_to come: Custom Definitions and Attribute Overrides_
+
+## 2. Jackson Module
+### 2.1 Features
+The [victools:jsonschema-module-jackson](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-jackson) provides a number of standard configurations for deriving JSON Schema attributes from `jackson` annotations as well as looking up appropriate (annotated) subtypes.
+
+1. Set a field/method's "description" as per `@JsonPropertyDescription`
+2. Set a type's "description" as per `@JsonClassDescription`.
+3. Override a field's property name as per `@JsonProperty` annotations.
+4. Ignore fields that are marked with a `@JsonBackReference` annotation.
+5. Ignore fields that are deemed to be ignored according to various other `jackson-annotations` (e.g. `@JsonIgnore`, `@JsonIgnoreType`, `@JsonIgnoreProperties`) or are otherwise supposed to be excluded.
+6. Treat enum types as plain strings as per the `@JsonValue` annotated method, if there is one and the `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE` was provided (i.e. this is an "opt-in").
+7. Subtype resolution according to `@JsonSubTypes` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.SKIP_SUBTYPE_LOOKUP` was provided (i.e. this is an "opt-out").
+8. Apply structural changes for subtypes according to `@JsonTypeInfo` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.IGNORE_TYPE_INFO_TRANSFORM` was provided (i.e. this is an "opt-out").
+    - Considering `@JsonTypeInfo.include` with values `As.PROPERTY`, `As.EXISTING_PROPERTY`, `As.WRAPPER_ARRAY`, `As.WRAPPER_OBJECT`
+    - Considering `@JsonTypeInfo.use` with values `Id.CLASS`, `Id.NAME`
+
+Schema attributes derived from annotations on getter methods are also applied to their associated fields.
+
+### 2.2 Usage
+Passing into `SchemaGeneratorConfigBuilder.with(Module)`, optionally providing `JacksonOption` values in the module's constructor.
+
+```java
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.jackson.JacksonModule;
+import com.github.victools.jsonschema.module.jackson.JacksonOption;
+```
+```java
+JacksonModule module = new JacksonModule(
+        JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE
+);
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09)
+    .with(module);
+```
+
+## 3. Javax Validation Module
+### 3.1 Features
+The [victools:jsonschema-module-javax-validation](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-javax-validation) provides a number of standard configurations for deriving JSON Schema attributes from `javax.validation` annotations.
+
+1. Determine whether a member is not nullable, base assumption being that all fields and method return values are nullable if not annotated. Based on `@NotNull`/`@Null`/`@NotEmpty`/`@NotBlank`.
+2. Populate list of "required" fields/methods for objects if `JavaxValidationOption.NOT_NULLABLE_FIELD_IS_REQUIRED`/`JavaxValidationOption.NOT_NULLABLE_METHOD_IS_REQUIRED` is being provided respectively (i.e. this is an "opt-in").
+3. Populate "minItems" and "maxItems" for containers (i.e. arrays and collections). Based on `@Size`/`@NotEmpty`.
+4. Populate "minLength" and "maxLength" for strings. Based on `@Size`/`@NotEmpty`/`@NotBlank`.
+5. Populate "format" for strings. Based on `@Email`, can be "email" or "idn-email" depending on whether `JavaxValidationOption.PREFER_IDN_EMAIL_FORMAT` is being provided.
+6. Populate "pattern" for strings. Based on `@Pattern`/`@Email`, if `JavaxValidationOption.INCLUDE_PATTERN_EXPRESSIONS` is being provided (i.e. this is an "opt-in").
+7. Populate "minimum"/"exclusiveMinimum" for numbers. Based on `@Min`/`@DecimalMin`/`@Positive`/`@PositiveOrZero`.
+8. Populate "maximum"/"exclusiveMaximum" for numbers. Based on `@Max`/`@DecimalMax`/`@Negative`/`@NegativeOrZero`.
+
+Schema attributes derived from validation annotations on fields are also applied to their respective getter methods.  
+Schema attributes derived from validation annotations on getter methods are also applied to their associated fields.
+
+### 3.2 Validation Groups
+The `javax.validation` annotations cater for a `groups` parameter to be added to allow different sets of validations to be applied under different circumstances.
+Via `.forValidationGroups()` you're able to indicate which `groups` should be considered during the schema generation. Without specifying particular groups via `.forValidationGroups()`, no filtering will be applied – i.e. all supported `javax.validation` annotations will be considered regardless of their respective `groups`.
+
+### 3.3 Usage
+Passing into `SchemaGeneratorConfigBuilder.with(Module)`, optionally providing `JavaxValidationOption` values in the module's constructor and/or specifying validation groups to filter by via `.forValidationGroups()`.
+
+```java
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.javax.validation.JavaxValidationModule;
+import com.github.victools.jsonschema.module.javax.validation.JavaxValidationOption;
+```
+```java
+JavaxValidationModule module = new JavaxValidationModule(JavaxValidationOption.PREFER_IDN_EMAIL_FORMAT)
+    .forValidationGroups(YourGroupFlag.class);
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09)
+    .with(module);
+```
+
+## 4. Swagger 1.5 Module
+### 4.1 Features
+The [victools:jsonschema-module-swagger-1.5](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-swagger-1.5) provides a number of standard configurations for deriving JSON Schema attributes from `swagger` (1.5.x) annotations.
+
+1. Set a field/method's "description" as per `@ApiModelProperty(value = ...)`
+2. Set a type's "title" as per `@ApiModel(value = ...)` unless `SwaggerOption.NO_APIMODEL_TITLE` was provided (i.e. this is an "opt-out")
+3. Set a type's "description" as per `@ApiModel(description = ...)` unless `SwaggerOption.NO_APIMODEL_DESCRIPTION` was provided (i.e. this is an "opt-out")
+4. Ignore a field/method if `@ApiModelProperty(hidden = true)` and `SwaggerOption.IGNORING_HIDDEN_PROPERTIES` was provided (i.e. this is an "opt-in")
+5. Override a field's property name as per `@ApiModelProperty(name = ...)` if `SwaggerOption.ENABLE_PROPERTY_NAME_OVERRIDES` was provided (i.e. this is an "opt-in")
+6. Indicate a number's (field/method) "minimum" (inclusive) according to `@ApiModelProperty(allowableValues = "range[...")`
+7. Indicate a number's (field/method) "exclusiveMinimum" according to `@ApiModelProperty(allowableValues = "range(...")`
+8. Indicate a number's (field/method) "maximum" (inclusive) according to `@ApiModelProperty(allowableValues = "range...]")`
+9. Indicate a number's (field/method) "exclusiveMaximum" according to `@ApiModelProperty(allowableValues = "range...)")`
+10. Indicate a field/method's "const"/"enum" as per `@ApiModelProperty(allowableValues = ...)` if it is not a numeric range declaration
+
+Schema attributes derived from `@ApiModelProperty` on fields are also applied to their respective getter methods.  
+Schema attributes derived from `@ApiModelProperty` on getter methods are also applied to their associated fields.
+
+### 4.2 Usage
+Passing into `SchemaGeneratorConfigBuilder.with(Module)`, optionally providing `SwaggerOption` values in the module's constructor.
+
+```java
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.swagger15.SwaggerModule;
+import com.github.victools.jsonschema.module.swagger15.SwaggerOption;
+```
+```java
+SwaggerModule module = new SwaggerModule(
+        SwaggerOption.ENABLE_PROPERTY_NAME_OVERRIDES,
+        SwaggerOption.IGNORING_HIDDEN_PROPERTIES
+);
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09)
+    .with(module);
+```
+
+## 5. Motivation
+This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
+
+The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. That poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
+I couldn't find a nice way of doing the above without sentencing myself to constantly maintain a huge amount of documentation.
+
+It was development time again! I only needed to find some existing standard for documenting data structures (there would surely be a way of automatically generating it from code then) and somehow visualize it, to allow non-developers to use it. I quickly decided on the JSON Schema specification (although still in Draft version 6 then) and started working on my [react-jsonschema-inspector](https://github.com/CarstenWickner/react-jsonschema-inspector) component. While I had already spent considerable amounts of my spare time on this frontend component (my first ReactJS component – I really missed the strong Java typing!), I realized that the existing JSON Schema generation libraries typically expected some specific annotations throughout the code base for the sole purpose of generating a JSON Schema. I surely wasn't expecting our developers to go through hundreds of classes and specifying schema parts (by this time Draft version 7) throughout the codebase. And none of them seemed to allow for methods to be documented (understandable, if you only aim at documenting a JSON structure).
+
+Once more: development time! A new JSON Schema generation library needed to be created, as Open Source of course! At least I was back in my familiar Java world. The whole topic of introspecting java types was a fun challenge that ended in me adopting the use of the awesome `com.fasterxml/classmate` library – written by one of the maintainers of the Jackson library, i.e. one who had worked with this kind of thing for a number of years already.
+Then it was only about abstracting the actual schema generation from its configuration while still allowing almost all aspects of the process to be customized to not force someone else to create yet another generation library just because mine was too opinionated to be reusable (especially since Draft 2019-09 had just been published).
+
+In our existing codebase, we already had annotations for various purposes: Jackson annotations to facilitate the (de)serialization for our Rest API, Swagger annotations to document that Rest API, javax.validation annotations for realizing automatic validations of incoming data. I very much liked the modular configuration approach in Jackson so I ended up employing the same principle to wrap a few standard configurations for easier re-use. Feedback from some early adopters lead to those few standard configurations to be further extended – especially the subtype resolution/polymorphism seemed to have been an important point also in the creation of other libraries, e.g. for the [mbknor-jackson-jsonSchema](https://github.com/mbknor/mbknor-jackson-jsonSchema).
