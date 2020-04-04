@@ -42,7 +42,8 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
 | 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
 | 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
-| 23 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+| 23 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
+| 24 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
@@ -71,7 +72,8 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
 | 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
 | 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
-| 23 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+| 23 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
+| 24 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
@@ -127,7 +129,7 @@ class MyClass {
 }
 ```
 
-_more details to come_
+_to come: list of individual configurations_
 
 ### 1.4 Advanced Configurations
 _to come: Custom Definitions and Attribute Overrides_
@@ -142,8 +144,9 @@ The [victools:jsonschema-module-jackson](https://github.com/victools/jsonschema-
 4. Ignore fields that are marked with a `@JsonBackReference` annotation.
 5. Ignore fields that are deemed to be ignored according to various other `jackson-annotations` (e.g. `@JsonIgnore`, `@JsonIgnoreType`, `@JsonIgnoreProperties`) or are otherwise supposed to be excluded.
 6. Treat enum types as plain strings as per the `@JsonValue` annotated method, if there is one and the `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE` was provided (i.e. this is an "opt-in").
-7. Subtype resolution according to `@JsonSubTypes` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.SKIP_SUBTYPE_LOOKUP` was provided (i.e. this is an "opt-out").
-8. Apply structural changes for subtypes according to `@JsonTypeInfo` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.IGNORE_TYPE_INFO_TRANSFORM` was provided (i.e. this is an "opt-out").
+7. Optionally: treat enum types as plain strings, as per each enum constant's `@JsonProperty` annotation
+8. Subtype resolution according to `@JsonSubTypes` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.SKIP_SUBTYPE_LOOKUP` was provided (i.e. this is an "opt-out").
+9. Apply structural changes for subtypes according to `@JsonTypeInfo` on a supertype in general or directly on specific fields/methods as an override of the per-type behavior unless `JacksonOption.IGNORE_TYPE_INFO_TRANSFORM` was provided (i.e. this is an "opt-out").
     - Considering `@JsonTypeInfo.include` with values `As.PROPERTY`, `As.EXISTING_PROPERTY`, `As.WRAPPER_ARRAY`, `As.WRAPPER_OBJECT`
     - Considering `@JsonTypeInfo.use` with values `Id.CLASS`, `Id.NAME`
 
