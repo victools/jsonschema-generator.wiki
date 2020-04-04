@@ -89,7 +89,11 @@ In order to control various attributes being set during the schema generation, y
 - in the context of a specific field via `SchemaGeneratorConfigBuilder.forFields()` or 
 - in the context of a specific method's return value via `SchemaGeneratorConfigBuilder.forMethods()`.
 
-Beware for the latter two, that each individual configuration is being called upon twice if the encountered type is a "container" (i.e. an array or subtype of `Collection`).  
+As general rules:
+1. Returning `null` in any of those individual configurations means that no special handling applies and the next configuration of the same kind will be consulted.
+2. **Order matters!** The configurations will be consulted in the order they are set on the `SchemaGeneratorConfigBuilder`. Configurations from `Option`s always go last.
+3. You may want to specifically consider or return `null` for cases where `FieldScope.isFakeContainerItemScope()`/`MethodScope.isFakeContainerItemScope()` returns `true`.
+Because each individual configuration added via `.forField()` or `.forMethods()` is being called upon twice if the encountered type is a "container" (i.e. an array or subtype of `Collection`).
 > E.g. for the given configuration and target class:
 ```java
 SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09);
@@ -122,12 +126,6 @@ class MyClass {
   }
 }
 ```
-> That means, you may want to specifically consider or return `null` for cases where `FieldScope.isFakeContainerItemScope()`/`MethodScope.isFakeContainerItemScope()` returns `true`.
-
-
-As general rules:
-1. Returning `null` in any of those individual configurations means that no special handling applies and the next configuration of the same kind will be consulted.
-2. **Order matters!** The configurations will be consulted in the order they are set on the `SchemaGeneratorConfigBuilder`. Configurations from `Option`s always go last.
 
 _more details to come_
 
