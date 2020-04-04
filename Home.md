@@ -89,6 +89,46 @@ In order to control various attributes being set during the schema generation, y
 - in the context of a specific field via `SchemaGeneratorConfigBuilder.forFields()` or 
 - in the context of a specific method's return value via `SchemaGeneratorConfigBuilder.forMethods()`.
 
+Beware for the latter two, that each individual configuration is being called upon twice if the encountered type is a "container" (i.e. an array or subtype of `Collection`).  
+> E.g. for the given configuration and target class:
+```java
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09);
+configBuilder.forField()
+        .withTitleResolver(field -> field.getName() + " = " + (field.isFakeContainerItemScope() ? "(fake) " : "(real) ") + field.getSimpleTypeDescription())
+        .withDescriptionResolver(field -> "original type = " + field.getContext().getSimpleTypeDescription(field.getDeclaredType()));
+JsonNode mySchema = new SchemaGenerator(configBuilder.build())
+        .generateSchema(MyClass.class);
+```
+```java
+class MyClass {
+    public List<String> texts;
+}
+```
+> The following schema will be generated:
+```json
+{
+  "type": "object",
+  "properties": {
+    "texts": {
+      "type": "array",
+      "title": "texts = (real) List<String>",
+      "description": "original type = List<String>",
+      "items": {
+        "type": "string",
+        "title": "texts = (fake) String",
+        "description": "original type = List<String>"
+      }
+    }
+  }
+}
+```
+> That means, you may want to specifically consider or return `null` for cases where `FieldScope.isFakeContainerItemScope()`/`MethodScope.isFakeContainerItemScope()` returns `true`.
+
+
+As general rules:
+1. Returning `null` in any of those individual configurations means that no special handling applies and the next configuration of the same kind will be consulted.
+2. **Order matters!** The configurations will be consulted in the order they are set on the `SchemaGeneratorConfigBuilder`. Configurations from `Option`s always go last.
+
 _more details to come_
 
 ### 1.4 Advanced Configurations
