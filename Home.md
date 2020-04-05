@@ -47,8 +47,11 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
+- "F_D" = `FULL_DOCUMENTATION`
+- "J_O" = `JAVA_OBJECT`
+- "P_J" = `PLAIN_JSON`
 
-| # | Standard `Option` | `FULL_DOCUMENTATION` | `JAVA_OBJECT` | `PLAIN_JSON` |
+| # | Standard `Option` | F_D | J_O | P_J |
 | --- | --- | --- | --- | --- |
 |  1 | `SCHEMA_VERSION_INDICATOR` | ⬜️ | ⬜️ | ✅ |
 |  2 | `ADDITIONAL_FIXED_TYPES` | ⬜️ | ⬜️ | ✅ |
@@ -129,10 +132,122 @@ class MyClass {
 }
 ```
 
-_to come: list of individual configurations_
+The [jsonschema-generator README](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator#supported-json-schema-attributes) contains a list of the supported JSON Schema attributes.  
+The following list of individual configuration options on the `SchemaGeneratorConfigBuilder` is to a large extent the inverse of that list.
+
+As per the introduction of this section, you have various individual configurations grouped by their scope:
+- for an encountered type in general via `SchemaGeneratorConfigBuilder.forTypesInGeneral()` (T) or
+- in the context of a specific field via `SchemaGeneratorConfigBuilder.forFields()` (F) or 
+- in the context of a specific method's return value via `SchemaGeneratorConfigBuilder.forMethods()` (M) .
+
+| # | T | F/M | Configuration |
+| --- | --- | --- | --- |
+|   1 | ✅ | ✅ | `withTitleResolver()` expecting the `"title"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   2 | ✅ | ✅ | `withDescriptionResolver()` expecting the `"description"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   3 | ✅ | ✅ | `withDefaultResolver()` expecting the `"default"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
+|   4 | ✅ | ✅ | `withEnumResolver()` expecting the `"const"`/`"enum"` attribute's value(s) to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
+|   5 | ✅ | ✅ | `withAdditionalPropertiesResolver()` expecting the `"additionalProperties"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied;<ul><li>If `Object.class` is being returned, the `"additionalProperties"` attribute will be omitted</li><li>if `Void.class` is being returned, the `"additionalProperties"` will be set to `false`</li><li>If any other type is being returned (e.g. other `Class` or a `ResolvedType`) a corresponding schema will be included in `"additionalProperties"`</li></ul> |
+|   6 | ✅ | ✅ | `withPatternPropertiesResolver()` expecting a `Map` of regular expressions to their corresponding allowed types to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied; the regular expression will be included as keys in the `"patternProperties"` attribute with a schema representing the mapped type as the corresponding values |
+|   7 | ✅ | ✅ | `withStringMinLengthResolver()` expecting the `"minLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   8 | ✅ | ✅ | `withStringMaxLengthResolver()` expecting the `"maxLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   9 | ✅ | ✅ | `withStringFormatResolver()` expecting the `"format"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  10 | ✅ | ✅ | `withStringPatternResolver()` expecting the `"pattern"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  11 | ✅ | ✅ | `withNumberInclusiveMinimumResolver()` expecting the `"minimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  12 | ✅ | ✅ | `withNumberExclusiveMinimumResolver()` expecting the `"exclusiveMinimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  13 | ✅ | ✅ | `withNumberInclusiveMaximumResolver()` expecting the `"maximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  14 | ✅ | ✅ | `withNumberExclusiveMaximumResolver()` expecting the `"exclusiveMaximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  15 | ✅ | ✅ | `withNumberMultipleOfResolver()` expecting the `"multipleOf"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  16 | ✅ | ✅ | `withArrayMinItemsResolver()` expecting the `"minItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  17 | ✅ | ✅ | `withArrayMaxItemsResolver()` expecting the `"maxItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  18 | ✅ | ✅ | `withArrayUniqueItemsResolver()` expecting the `"uniqueItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  19 | ✅ | ⬜️ | `withIdResolver()` expecting the `"$id"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
+|  20 | ✅ | ⬜️ | `withAnchorResolver()` expecting the `"$anchor"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
+|  21 | ⬜️ | ✅ | `withIgnoreCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be excluded from the generated schema – if any check returns `true`, the field/method will be ignored |
+|  22 | ⬜️ | ✅ | `withRequiredCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be included in the `"required"` attribute – if any check returns `true`, the field/method will be deemed `"required"` |
+|  23 | ⬜️ | ✅ | `withNullableCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` may return `null` and should therefore include `"null"` in the generated schema's `"type"` <ul><li>If there is no check or all of them return `null`, the default will be applied (depending on whether `Option.NULLABLE_FIELDS_BY_DEFAULT`/`Option.NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` were selected)</li><li>If any check returns `true`, the field/method will be deemed nullable</li><li>Otherwise, the field/method will be deemed not-nullable</li></ul> |
+|  24 | ⬜️ | ✅ | `withPropertyNameOverrideResolver()` expecting an alternative name to be returned for a given `FieldScope`/`MethodScope` to be used as key in the containing object's `"properties"` – the first non-`null` value will be applied |
 
 ### 1.4 Advanced Configurations
-_to come: Custom Definitions and Attribute Overrides_
+When all of the above configuration options are insufficient to achieve your requirements, there are some more advanced configurations you can resort to.
+
+#### 1.4.1 Instance Attribute Overrides
+_more details to come_
+
+#### 1.4.2 Type Attribute Overrides
+_more details to come_
+
+#### 1.4.3 Target Type Overrides
+Java does not support multiple type alternatives to be declared. This means you may have to declare a rather generic type on a field or as a method's return value even though there is only a finite list of types that you actually expect to be returned.
+To improve the generated schema by listing the actual alternatives via `"anyOf"`, you can make use of the following configurations:
+- `SchemaGeneratorConfigBuilder.forFields().withTargetTypeOverridesResolver()`
+- `SchemaGeneratorConfigBuilder.forMethods().withTargetTypeOverridesResolver()`
+
+E.g. for the `value` field in the following class you may know that the returned value is either a `String` or a `Number` but there is no common supertype but `Object` that can be declared:
+```java
+class ExampleForTargetTypeOverrides {
+    private Object value;
+
+    public void setValue(String textValue) {
+        this.value = textValue;
+    }
+    public void setValue(Number numericValue) {
+        this.value = numericValue;
+    }
+}
+```
+This could be solved by the following configuration:
+```java
+configBuilder.forFields().withTargetTypeOverridesResolver(field -> {
+        if (field.getDeclaringType().getErasedType() == ExampleForTargetTypeOverrides.class
+                && field.getName().equals("value")) {
+            return Stream.of(String.class, Number.class)
+                    .map(specificSubtype -> field.getContext().resolveType(specificSubtype))
+                    .collect(Collectors.toList());
+        }
+        return null;
+    });
+```
+The generated schema would like this then:
+```json
+{
+    "type": "object",
+    "properties": {
+        "value": {
+            "anyOf": [
+                { "type": "string" },
+                { "type": "number" }
+            ]
+        }
+    }
+}
+```
+
+#### 1.4.4 Subtype Resolver
+When a declared type is not too broad as in the example for [Target Type Overrides](143-target-type-overrides) above, but rather an appropriate supertype or interface. You may also want to list the alternative implementations via `"anyOf"` wherever you encounter an `abstract` class or interface.
+In order to reflect Java's polymorphism, you can make use of the following configuration:
+- `SchemaGeneratorConfigBuilder.forTypesInGeneral().withSubtypeResolver()`
+
+E.g. to replace every occurrence of the `Animal` interface with the `Cat` and `Dog` implementations:
+```java
+configBuilder.forTypesInGeneral().withSubtypeResolver((declaredType, generationContext) -> {
+        if (declaredType.getErasedType() == Animal.class) {
+            TypeContext typeContext = generationContext.getTypeContext();
+            return Arrays.asList(
+                    typeContext.resolveSubtype(declaredType, Cat.class),
+                    typeContext.resolveSubtype(declaredType, Dog.class)
+            );
+        }
+        return null;
+    });
+```
+This can of course be more generalised by employing your reflections library of choice for scanning your classpath for all implementations of an encountered type.
+Probably a good idea for another `Module`. 😉
+
+#### 1.4.5 Custom Type Definitions
+_more details to come_
+
+#### 1.4.6 Custom Property Definitions
+_more details to come_
 
 ## 2. Jackson Module
 ### 2.1 Features
@@ -242,14 +357,14 @@ SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(Sc
 ```
 
 ## 5. Motivation
-This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
+This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that?). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
 
-The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. That poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
+The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. In reality this means quite often: customers can configure it themselves but will still ask us/me to provide those expression. However, that poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
 I couldn't find a nice way of doing the above without sentencing myself to constantly maintain a huge amount of documentation.
 
-It was development time again! I only needed to find some existing standard for documenting data structures (there would surely be a way of automatically generating it from code then) and somehow visualize it, to allow non-developers to use it. I quickly decided on the JSON Schema specification (although still in Draft version 6 then) and started working on my [react-jsonschema-inspector](https://github.com/CarstenWickner/react-jsonschema-inspector) component. While I had already spent considerable amounts of my spare time on this frontend component (my first ReactJS component – I really missed the strong Java typing!), I realized that the existing JSON Schema generation libraries typically expected some specific annotations throughout the code base for the sole purpose of generating a JSON Schema. I surely wasn't expecting our developers to go through hundreds of classes and specifying schema parts (by this time Draft version 7) throughout the codebase. And none of them seemed to allow for methods to be documented (understandable, if you only aim at documenting a JSON structure).
+It was development time again! I only needed to find some existing standard for documenting data structures (there would surely be a way of automatically generating it from code then) and somehow visualize it, to allow non-developers to use it. I quickly decided on the JSON Schema specification (although still in Draft version 6 then) and started working on my [react-jsonschema-inspector](https://github.com/CarstenWickner/react-jsonschema-inspector) component. While I had already spent considerable amounts of my spare time on this frontend component (my first ReactJS component – I really missed the strong Java typing!), I realized that the existing JSON Schema generation libraries typically expected some specific annotations throughout the code base for the sole purpose of generating a JSON Schema. I surely wasn't expecting our developers to go through hundreds of classes and specifying schema parts (by this time Draft version 7) throughout the codebase. And none of the existing generation library seemed to allow for methods to be documented (understandable, if you only aim at documenting a JSON structure, but not good enough for my purposes after all).
 
 Once more: development time! A new JSON Schema generation library needed to be created, as Open Source of course! At least I was back in my familiar Java world. The whole topic of introspecting java types was a fun challenge that ended in me adopting the use of the awesome `com.fasterxml/classmate` library – written by one of the maintainers of the Jackson library, i.e. one who had worked with this kind of thing for a number of years already.
 Then it was only about abstracting the actual schema generation from its configuration while still allowing almost all aspects of the process to be customized to not force someone else to create yet another generation library just because mine was too opinionated to be reusable (especially since Draft 2019-09 had just been published).
 
-In our existing codebase, we already had annotations for various purposes: Jackson annotations to facilitate the (de)serialization for our Rest API, Swagger annotations to document that Rest API, javax.validation annotations for realizing automatic validations of incoming data. I very much liked the modular configuration approach in Jackson so I ended up employing the same principle to wrap a few standard configurations for easier re-use. Feedback from some early adopters lead to those few standard configurations to be further extended – especially the subtype resolution/polymorphism seemed to have been an important point also in the creation of other libraries, e.g. for the [mbknor-jackson-jsonSchema](https://github.com/mbknor/mbknor-jackson-jsonSchema).
+In our existing codebase, we already had annotations for various purposes: Jackson annotations to facilitate the (de)serialization for our Rest API, Swagger annotations to document that Rest API, javax.validation annotations for realizing automatic validations of incoming data and during persistence. I very much liked the modular configuration approach in Jackson so I ended up employing the same principle to wrap a few standard configurations for easier re-use. Feedback from some early adopters led to those few standard configurations to be further extended – especially the subtype resolution/polymorphism seemed to have been an important point also in the creation of other libraries, e.g. for the [mbknor-jackson-jsonSchema](https://github.com/mbknor/mbknor-jackson-jsonSchema).
