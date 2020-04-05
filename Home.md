@@ -171,10 +171,18 @@ As per the introduction of this section, you have various individual configurati
 When all of the above configuration options are insufficient to achieve your requirements, there are some more advanced configurations you can resort to.
 
 #### 1.4.1 Instance Attribute Overrides
-_more details to come_
+If you want to set an attribute that is missing in the supported [Individual Configurations](#13-individual-configurations) for fields/methods or just want to have the last say in what combination of attribute values is being set for a field/method, you can use the following configurations:
+- `SchemaGeneratorConfigBuilder.forFields().withInstanceAttributeOverride()`
+- `SchemaGeneratorConfigBuilder.forMethods().withInstanceAttributeOverride()`
+
+All defined overrides will be applied in the order of having been added to the `SchemaGeneratorConfigBuilder`. Each receiving the then-current set of attributes on an `ObjectNode` which can be freely manipulated.
 
 #### 1.4.2 Type Attribute Overrides
-_more details to come_
+Similarly to (but not quite the same as) the [Instance Attribute Overrides](141-instance-attribute-overrides) for fields/methods you can add missing attributes or manipulate collected ones on a per-type level through the following configuration:
+- `SchemaGeneratorConfigBuilder.forTypesInGeneral().withTypeAttributeOverride()`
+
+All defined overrides will be applied in the order of having been added to the `SchemaGeneratorConfigBuilder`.
+Each receiving the then-current type definition including the collected set of attributes on an `ObjectNode` which can be freely manipulated.
 
 #### 1.4.3 Target Type Overrides
 Java does not support multiple type alternatives to be declared. This means you may have to declare a rather generic type on a field or as a method's return value even though there is only a finite list of types that you actually expect to be returned.
@@ -247,7 +255,13 @@ Probably a good idea for another `Module`. 😉
 When all the generic configurations are not enough to achieve your specific requirements, you can still directly define parts of the schema yourself through the following configuration:
 - `SchemaGeneratorConfigBuilder.forTypesInGeneral().withCustomDefinitionProvider()`
 
-_more details to come_
+Useful methods available in the context of a custom definition provider are:
+- `SchemaGenerationContext.getGeneratorConfig().getObjectMapper().readTree()` allowing you to parse a string into a json (schema), in case you prefer to statically provide (parts of) the custom definitions
+- `SchemaGenerationContext.createStandardDefinition()` for creating an inline definition of the given scope, allowing you to apply changes on top (similar to attribute overrides); thereby avoiding the need to manually create everything from scratch
+- `SchemaGenerationContext.createStandardDefinitionReference()` for creating a temporarily empty node which will be populated later with either a `$ref` or the appropriate inline schema, i.e. in order to not produce an inline definition – thereby allowing you to avoid endless loops in case of circular references.
+- `SchemaGenerationContext.getTypeContext().resolve()` allowing you to produce `ResolvedType` instances which are expected by various other methods
+
+On the `CustomDefinition`'s constructor, you are able to decide whether it should be "inlined"  and whether or not the attributes collected through the various other [Individual Configurations](#13-individual-configurations) shall be added or not.
 
 #### 1.4.6 Custom Property Definitions
 When not even the [Custom Type Definitions](#145-custom-type-definitions) are flexible enough for you and you need to consider the specific field/method context in which a type is being encountered, there is one last path you can take:
