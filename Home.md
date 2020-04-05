@@ -142,30 +142,30 @@ As per the introduction of this section, you have various individual configurati
 
 | # | T | F/M | Configuration |
 | --- | --- | --- | --- |
-|   1 | ✅ | ✅ | `withTitleResolver()` expecting the `"title"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|   2 | ✅ | ✅ | `withDescriptionResolver()` expecting the `"description"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|   3 | ✅ | ✅ | `withDefaultResolver()` expecting the `"default"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
-|   4 | ✅ | ✅ | `withEnumResolver()` expecting the `"const"`/`"enum"` attribute's value(s) to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
-|   5 | ✅ | ✅ | `withAdditionalPropertiesResolver()` expecting the `"additionalProperties"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied;<ul><li>If `Object.class` is being returned, the `"additionalProperties"` attribute will be omitted</li><li>if `Void.class` is being returned, the `"additionalProperties"` will be set to `false`</li><li>If any other type is being returned (e.g. other `Class` or a `ResolvedType`) a corresponding schema will be included in `"additionalProperties"`</li></ul> |
-|   6 | ✅ | ✅ | `withPatternPropertiesResolver()` expecting a `Map` of regular expressions to their corresponding allowed types to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied; the regular expression will be included as keys in the `"patternProperties"` attribute with a schema representing the mapped type as the corresponding values |
-|   7 | ✅ | ✅ | `withStringMinLengthResolver()` expecting the `"minLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|   8 | ✅ | ✅ | `withStringMaxLengthResolver()` expecting the `"maxLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|   9 | ✅ | ✅ | `withStringFormatResolver()` expecting the `"format"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  10 | ✅ | ✅ | `withStringPatternResolver()` expecting the `"pattern"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  11 | ✅ | ✅ | `withNumberInclusiveMinimumResolver()` expecting the `"minimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  12 | ✅ | ✅ | `withNumberExclusiveMinimumResolver()` expecting the `"exclusiveMinimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  13 | ✅ | ✅ | `withNumberInclusiveMaximumResolver()` expecting the `"maximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  14 | ✅ | ✅ | `withNumberExclusiveMaximumResolver()` expecting the `"exclusiveMaximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  15 | ✅ | ✅ | `withNumberMultipleOfResolver()` expecting the `"multipleOf"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  16 | ✅ | ✅ | `withArrayMinItemsResolver()` expecting the `"minItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  17 | ✅ | ✅ | `withArrayMaxItemsResolver()` expecting the `"maxItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  18 | ✅ | ✅ | `withArrayUniqueItemsResolver()` expecting the `"uniqueItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
-|  19 | ✅ | ⬜️ | `withIdResolver()` expecting the `"$id"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
-|  20 | ✅ | ⬜️ | `withAnchorResolver()` expecting the `"$anchor"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
-|  21 | ⬜️ | ✅ | `withIgnoreCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be excluded from the generated schema – if any check returns `true`, the field/method will be ignored |
-|  22 | ⬜️ | ✅ | `withRequiredCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be included in the `"required"` attribute – if any check returns `true`, the field/method will be deemed `"required"` |
-|  23 | ⬜️ | ✅ | `withNullableCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` may return `null` and should therefore include `"null"` in the generated schema's `"type"` <ul><li>If there is no check or all of them return `null`, the default will be applied (depending on whether `Option.NULLABLE_FIELDS_BY_DEFAULT`/`Option.NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` were selected)</li><li>If any check returns `true`, the field/method will be deemed nullable</li><li>Otherwise, the field/method will be deemed not-nullable</li></ul> |
-|  24 | ⬜️ | ✅ | `withPropertyNameOverrideResolver()` expecting an alternative name to be returned for a given `FieldScope`/`MethodScope` to be used as key in the containing object's `"properties"` – the first non-`null` value will be applied |
+|   1 | ✅ | ⬜️ | `withIdResolver()` expecting the `"$id"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
+|   2 | ✅ | ⬜️ | `withAnchorResolver()` expecting the `"$anchor"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
+|   3 | ⬜️ | ✅ | `withIgnoreCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be excluded from the generated schema – if any check returns `true`, the field/method will be ignored |
+|   4 | ⬜️ | ✅ | `withRequiredCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be included in the `"required"` attribute – if any check returns `true`, the field/method will be deemed `"required"` |
+|   5 | ⬜️ | ✅ | `withNullableCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` may return `null` and should therefore include `"null"` in the generated schema's `"type"` <ul><li>If there is no check or all of them return `null`, the default will be applied (depending on whether `Option.NULLABLE_FIELDS_BY_DEFAULT`/`Option.NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` were selected)</li><li>If any check returns `true`, the field/method will be deemed nullable</li><li>Otherwise, the field/method will be deemed not-nullable</li></ul> |
+|   6 | ⬜️ | ✅ | `withPropertyNameOverrideResolver()` expecting an alternative name to be returned for a given `FieldScope`/`MethodScope` to be used as key in the containing object's `"properties"` – the first non-`null` value will be applied |
+|   7 | ✅ | ✅ | `withTitleResolver()` expecting the `"title"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   8 | ✅ | ✅ | `withDescriptionResolver()` expecting the `"description"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|   9 | ✅ | ✅ | `withDefaultResolver()` expecting the `"default"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
+|  10 | ✅ | ✅ | `withEnumResolver()` expecting the `"const"`/`"enum"` attribute's value(s) to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied, which will be serialised through the `ObjectMapper` instance provided in the `SchemaGeneratorConfigBuilder`'s constructor |
+|  11 | ✅ | ✅ | `withAdditionalPropertiesResolver()` expecting the `"additionalProperties"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied;<ul><li>If `Object.class` is being returned, the `"additionalProperties"` attribute will be omitted</li><li>if `Void.class` is being returned, the `"additionalProperties"` will be set to `false`</li><li>If any other type is being returned (e.g. other `Class` or a `ResolvedType`) a corresponding schema will be included in `"additionalProperties"`</li></ul> |
+|  12 | ✅ | ✅ | `withPatternPropertiesResolver()` expecting a `Map` of regular expressions to their corresponding allowed types to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied; the regular expression will be included as keys in the `"patternProperties"` attribute with a schema representing the mapped type as the corresponding values |
+|  13 | ✅ | ✅ | `withStringMinLengthResolver()` expecting the `"minLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  14 | ✅ | ✅ | `withStringMaxLengthResolver()` expecting the `"maxLength"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  15 | ✅ | ✅ | `withStringFormatResolver()` expecting the `"format"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  16 | ✅ | ✅ | `withStringPatternResolver()` expecting the `"pattern"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  17 | ✅ | ✅ | `withNumberInclusiveMinimumResolver()` expecting the `"minimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  18 | ✅ | ✅ | `withNumberExclusiveMinimumResolver()` expecting the `"exclusiveMinimum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  19 | ✅ | ✅ | `withNumberInclusiveMaximumResolver()` expecting the `"maximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  20 | ✅ | ✅ | `withNumberExclusiveMaximumResolver()` expecting the `"exclusiveMaximum"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  21 | ✅ | ✅ | `withNumberMultipleOfResolver()` expecting the `"multipleOf"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  22 | ✅ | ✅ | `withArrayMinItemsResolver()` expecting the `"minItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  23 | ✅ | ✅ | `withArrayMaxItemsResolver()` expecting the `"maxItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
+|  24 | ✅ | ✅ | `withArrayUniqueItemsResolver()` expecting the `"uniqueItems"` attribute's value to be returned based on a given `TypeScope`/`FieldScope`/`MethodScope` – the first non-`null` value will be applied |
 
 ### 1.4 Advanced Configurations
 When all of the above configuration options are insufficient to achieve your requirements, there are some more advanced configurations you can resort to.
@@ -240,14 +240,23 @@ configBuilder.forTypesInGeneral().withSubtypeResolver((declaredType, generationC
         return null;
     });
 ```
-This can of course be more generalised by employing your reflections library of choice for scanning your classpath for all implementations of an encountered type.
+This can of course be more generalised by employing your reflections library of choice for scanning your classpath for all implementations of an encountered type.  
 Probably a good idea for another `Module`. 😉
 
 #### 1.4.5 Custom Type Definitions
+When all the generic configurations are not enough to achieve your specific requirements, you can still directly define parts of the schema yourself through the following configuration:
+- `SchemaGeneratorConfigBuilder.forTypesInGeneral().withCustomDefinitionProvider()`
+
 _more details to come_
 
 #### 1.4.6 Custom Property Definitions
-_more details to come_
+When not even the [Custom Type Definitions](#145-custom-type-definitions) are flexible enough for you and you need to consider the specific field/method context in which a type is being encountered, there is one last path you can take:
+- `SchemaGeneratorConfigBuilder.forFields().withCustomDefinitionProvider()`
+- `SchemaGeneratorConfigBuilder.forMethods().withCustomDefinitionProvider()`
+
+Apart from the given `FieldScope`/`MethodScope` input parameter, these are pretty much the same as the [Custom Type Definitions](#145-custom-type-definitions) described above.
+
+By their very nature, a field/method schema is always going to be defined "in-line" since it cannot be re-used. However, you can still decide whether or not the attributes collected through the various other [Individual Configurations](#13-individual-configurations) shall be added or not, through the `AttributeInclusion` parameter in the `CustomPropertyDefinition`'s constructor.
 
 ## 2. Jackson Module
 ### 2.1 Features
