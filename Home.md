@@ -379,7 +379,54 @@ SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(Sc
     .with(module);
 ```
 
-## 5. Motivation
+## 5. FAQ
+### What about enums?
+Enums are a special construct for which there are multiple options:
+1. `Option.FLATTENED_ENUMS` (which is part of the `OptionPreset.PLAIN_JSON`)
+  - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
+  - If there is only one enum value, it will be set as `"const"` instead.
+  - Such an enum representation will always be in-lined and not moved into the `"definitions"`.
+2. `Option.SIMPLIFIED_ENUMS`(which is part of the `OptionPreset.JAVA_OBJECT` and `OptionPreset.FULL_DOCUMENTATION`)
+  - This treats enums like any other class but hiding some methods and listing the possible enum values as `"enum"`/`"const"` on the `name()` method.
+3. Using neither of the two `Option`s above will let them be handled like any other class (unless there are further configurations taking care of enums).
+4. The `JacksonModule` comes with two more alternatives:
+  - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
+  - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
+
+### How to represent a `Map<K, V>` in a generated schema?
+By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
+The following are the two most common approaches:
+1. Indicate the value type `V` as the expected type for any `"additionalProperties"` like this:
+```java
+configBuilder.forTypesInGeneral()
+    .withAdditionalPropertiesResolver((scope) -> {
+        if (scope.getType().isInstanceOf(Map.class)) {
+            // within a Map<Key, Value> allow additionalProperties of the Value type
+            // if no type parameters are defined, this will result in additionalProperties to be omitted (by way of returning Object.class)
+            return scope.getTypeParameterFor(Map.class, 1);
+        }
+        return null;
+    });
+```
+You may also want to consider including the `Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` to forbid `"additionalProperties"` everywhere else.
+2. If you have a clear idea of how the key type `K` will be serialized, you could also describe valid keys via `"patternProperties"` instead – like this:
+```java
+configBuilder.forTypesInGeneral()
+    .withPatternPropertiesResolver((scope) -> {
+        if (scope.getType().isInstanceOf(Map.class)) {
+            // within a Map<Key, Value> allow additional properties of the Value type, with purely alphabetic keys
+            Map<String, Type> patternProperties = new HashMap<>();
+            // theoretically, you could derive an appropriate schema from the key type, accessible via the same getTypeParameterFor() method
+            // if no type parameters are defined, this will result in `{}` to be set as value schema and thereby allowing any values for matching keys
+            patternProperties.put("^[a-zA-Z]+$", scope.getTypeParameterFor(Map.class, 1));
+            return patternProperties;
+        }
+        return null;
+    });
+```
+Refer to https://json-schema.org/understanding-json-schema/reference/regular_expressions.html for a description of how to build valid patterns.
+
+## 6. Motivation
 This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that?). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
 
 The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. In reality this means quite often: customers can configure it themselves but will still ask us/me to provide those expression. However, that poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
