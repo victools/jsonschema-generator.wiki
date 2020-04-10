@@ -19,4 +19,6 @@
 [4.1 Features](#41-features)  
 [4.2 Usage](#42-usage)
 
-[5. Motivation](#5-motivation)  
+[5. FAQ[(#5-faq)
+
+[6. Motivation](#6-motivation)  
