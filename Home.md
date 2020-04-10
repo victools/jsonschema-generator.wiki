@@ -409,6 +409,7 @@ configBuilder.forTypesInGeneral()
     });
 ```
 You may also want to consider including the `Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` to forbid `"additionalProperties"` everywhere else.
+
 2. If you have a clear idea of how the key type `K` will be serialized, you could also describe valid keys via `"patternProperties"` instead – like this:
 ```java
 configBuilder.forTypesInGeneral()
