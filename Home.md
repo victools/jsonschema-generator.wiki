@@ -383,15 +383,15 @@ SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(Sc
 ### What about enums?
 Enums are a special construct for which there are multiple options:
 1. `Option.FLATTENED_ENUMS` (which is part of the `OptionPreset.PLAIN_JSON`)
-  - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
-  - If there is only one enum value, it will be set as `"const"` instead.
-  - Such an enum representation will always be in-lined and not moved into the `"definitions"`.
+   - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
+   - If there is only one enum value, it will be set as `"const"` instead.
+   - Such an enum representation will always be in-lined and not moved into the `"definitions"`.
 2. `Option.SIMPLIFIED_ENUMS`(which is part of the `OptionPreset.JAVA_OBJECT` and `OptionPreset.FULL_DOCUMENTATION`)
-  - This treats enums like any other class but hiding some methods and listing the possible enum values as `"enum"`/`"const"` on the `name()` method.
+   - This treats enums like any other class but hiding some methods and listing the possible enum values as `"enum"`/`"const"` on the `name()` method.
 3. Using neither of the two `Option`s above will let them be handled like any other class (unless there are further configurations taking care of enums).
 4. The `JacksonModule` comes with two more alternatives:
-  - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
-  - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
+   - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
+   - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
 
 ### How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
