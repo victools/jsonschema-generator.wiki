@@ -380,7 +380,14 @@ SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(Sc
 ```
 
 ## 5. FAQ
-### What about enums?
+### 5.1 Is there a Maven/Gradle Plugin?
+There currently is no Maven or Gradle Plugin as such. Due to the flexibility in how the schema generation can be configured, such a plugin would most likely only support a very limited range of configuration options.
+
+For generating schemas as part of your build process, you still have the option of defining your own `main` class in which you generate the desired JSON Schema(s). This `main` class could then be executed during the build process through existing generic plugins, e.g.
+1. For a Maven build, that could be achieved through the [Exec Maven Plugin](https://www.mojohaus.org/exec-maven-plugin/usage.html).
+2. For a Gradle build, that could be achieved through the [JavaExec Gradle Plugin](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html) – as per this [StackOverflow answer](https://stackoverflow.com/a/61046794/5127499).
+
+### 5.2 What about enums?
 Enums are a special construct for which there are multiple options:
 1. `Option.FLATTENED_ENUMS` (which is part of the `OptionPreset.PLAIN_JSON`)
    - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
@@ -393,7 +400,7 @@ Enums are a special construct for which there are multiple options:
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
 
-### How to represent a `Map<K, V>` in a generated schema?
+### 5.3 How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
 The following are the two most common approaches:
 1. Indicate the value type `V` as the expected type for any `"additionalProperties"` like this:
@@ -426,6 +433,38 @@ configBuilder.forTypesInGeneral()
     });
 ```
 Refer to https://json-schema.org/understanding-json-schema/reference/regular_expressions.html for a description of how to build valid patterns.
+
+### 5.4 How to populate `default` values?
+The short answer is: via the `withDefaultResolver()` – one of the [Individual Configurations](#13-individual-configurations).   
+The exact details depend on how the `default` value can be determined.
+1. If the `default` value is explicitly stated via some kind of annotation, it might be as simple as this:
+```java
+configBuilder.forFields().withDefaultResolver(field -> {
+    JsonProperty annotation = field.getAnnotationConsideringFieldAndGetter(JsonProperty.class);
+    return annotation == null || annotation.defaultValue().isEmpty() ? null : annotation.defaultValue());
+});
+```
+2. If the `default` value is only set in code, and you cannot or don't want to maintain that piece of information twice this can get a bit more advanced. Here assuming your own classes all have a default no-args constructor and conventional getters:
+```java
+ConcurrentMap<Class<?>, Object> instanceCache = new ConcurrentHashMap<>();
+configBuilder.forFields().withDefaultResolver(field -> {
+    Class<?> declaringClass = field.getDeclaringType().getErasedType();
+    if (!field.isFakeContainerItemScope()
+            && declaringClass.getName().startsWith("your.package")) {
+        MethodScope getter = field.findGetter();
+        if (getter != null) {
+            try {
+                Object instance = instanceCache.computeIfAbsent(declaringClass, declaringClass::newInstance);
+                Object defaultValue = getter.getRawMember().invoke(instance);
+                return defaultValue;
+            } catch (Exception ex) {
+                // most likely missing a no-args constructor
+            }
+        }
+    }
+    return null;
+});
+```
 
 ## 6. Motivation
 This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that?). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
