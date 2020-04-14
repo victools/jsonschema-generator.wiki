@@ -80,6 +80,11 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
+----
+
+Internally, a number of the standard `Option`s are realized via [Individual Configurations](#13-individual-configurations) and/or [Advanced Configurations](#14-advanced-configurations) – grouped into `Module`s.   
+These make for excellent [examples](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator/src/main/java/com/github/victools/jsonschema/generator/impl/module) to get you started into your own setup, if the existing `Option`s do not cover your specific requirements.
+
 ### 1.2 Configuration through Modules
 Similar to an `OptionPreset` being a short-cut to including various `Option`s, the concept of `Module`s is a convenient way of including multiple [individual configurations](#13-individual-configurations) or even [advanced configurations](#14-advanced-configurations) (as per the following sections) at once.
 
