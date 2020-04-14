@@ -80,11 +80,6 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
-----
-
-Internally, a number of the standard `Option`s are realized via [Individual Configurations](#13-individual-configurations) and/or [Advanced Configurations](#14-advanced-configurations) – grouped into `Module`s.   
-These make for excellent [examples](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator/src/main/java/com/github/victools/jsonschema/generator/impl/module) to get you started into your own setup, if the existing `Option`s do not cover your specific requirements.
-
 ### 1.2 Configuration through Modules
 Similar to an `OptionPreset` being a short-cut to including various `Option`s, the concept of `Module`s is a convenient way of including multiple [individual configurations](#13-individual-configurations) or even [advanced configurations](#14-advanced-configurations) (as per the following sections) at once.
 
@@ -405,7 +400,11 @@ Enums are a special construct for which there are multiple options:
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
 
-### 5.3 How to represent a `Map<K, V>` in a generated schema?
+### 5.3 Where can I find some more configuration examples?
+Internally, a number of the standard `Option`s are realized via [Individual Configurations](#13-individual-configurations) and/or [Advanced Configurations](#14-advanced-configurations) – grouped into `Module`s.   
+These make for excellent [examples](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator/src/main/java/com/github/victools/jsonschema/generator/impl/module) to get you started into your own setup, if the existing `Option`s do not cover your specific requirements.
+
+### 5.4 How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
 The following are the two most common approaches:
 1. Indicate the value type `V` as the expected type for any `"additionalProperties"` like this:
@@ -439,7 +438,7 @@ configBuilder.forTypesInGeneral()
 ```
 Refer to https://json-schema.org/understanding-json-schema/reference/regular_expressions.html for a description of how to build valid patterns.
 
-### 5.4 How to populate `default` values?
+### 5.5 How to populate `default` values?
 The short answer is: via the `withDefaultResolver()` – one of the [Individual Configurations](#13-individual-configurations).   
 The exact details depend on how the `default` value can be determined.
 1. If the `default` value is explicitly stated via some kind of annotation, it might be as simple as this:
