@@ -42,8 +42,9 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
 | 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
 | 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
-| 23 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
-| 24 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+| 23 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
+| 24 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
+| 25 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
@@ -75,8 +76,9 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
 | 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
 | 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
-| 23 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
-| 24 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+| 23 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
+| 24 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
+| 25 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
