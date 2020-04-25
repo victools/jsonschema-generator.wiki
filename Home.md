@@ -40,11 +40,13 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | Include `public` non-`static` non-`void` methods in an object's `properties` for which no field exists that fulfills the usual getter naming conventions | No non-`static`/non-`void`/non-getter methods are included in an object's `properties` |
 | 19 | `NULLABLE_FIELDS_BY_DEFAULT` | The schema `type` for a field allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a field does not allow for `null` by default unless some configuration specifically says it is null-able |
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
-| 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
-| 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
-| 23 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
-| 24 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
-| 25 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+| 21 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | Setting the `additionalProperties` attribute in each `Map<K, V>` to a schema representing the declared value type `V` | Omitting the `additionalProperties` attribute in `Map<K, V>` schemas by default (thereby allowing additional properties of any type) unless some configuration specifically says something else |
+| 22 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
+| 23 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
+| 24 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
+| 25 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
+| 26 | `PLAIN_DEFINITION_KEYS` | Ensure that the keys for any `$defs`/`definitions` match the regular expression `^[a-zA-Z0-9\.\-_]+$` (as expected by the OpenAPI specification 3.0) | Ensure that the keys for any `$defs`/`definitions` are URI compatible (as expected by the JSON Schema specification) |
+| 27 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
@@ -74,11 +76,13 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 | 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | ✅ | ✅ | ⬜️ |
 | 19 | `NULLABLE_FIELDS_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
-| 21 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
-| 22 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
-| 23 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
-| 24 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
-| 25 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+| 21 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | ⬜️ | ⬜️ | ⬜️ |
+| 22 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
+| 23 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
+| 24 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
+| 25 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
+| 26 | `PLAIN_DEFINITION_KEYS` | ⬜️ | ⬜️ | ⬜️ |
+| 27 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
@@ -409,21 +413,9 @@ These make for excellent [examples](https://github.com/victools/jsonschema-gener
 ### 5.4 How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
 The following are the two most common approaches:
-1. Indicate the value type `V` as the expected type for any `"additionalProperties"` like this:
-```java
-configBuilder.forTypesInGeneral()
-    .withAdditionalPropertiesResolver((scope) -> {
-        if (scope.getType().isInstanceOf(Map.class)) {
-            // within a Map<Key, Value> allow additionalProperties of the Value type
-            // if no type parameters are defined, this will result in additionalProperties to be omitted (by way of returning Object.class)
-            return scope.getTypeParameterFor(Map.class, 1);
-        }
-        return null;
-    });
-```
+ 1. Indicate the value type `V` as the expected type for any `"additionalProperties"` by including the `Option.MAP_VALUES_AS_ADDITIONAL_PROPERTIES`.   
 You may also want to consider including the `Option.FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` to forbid `"additionalProperties"` everywhere else.
-
-2. If you have a clear idea of how the key type `K` will be serialized, you could also describe valid keys via `"patternProperties"` instead – like this:
+ 2. If you have a clear idea of how the key type `K` will be serialized, you could also describe valid keys via `"patternProperties"` instead – like this:
 ```java
 configBuilder.forTypesInGeneral()
     .withPatternPropertiesResolver((scope) -> {
