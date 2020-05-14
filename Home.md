@@ -216,7 +216,7 @@ configBuilder.forFields().withTargetTypeOverridesResolver(field -> {
         if (field.getDeclaringType().getErasedType() == ExampleForTargetTypeOverrides.class
                 && field.getName().equals("value")) {
             return Stream.of(String.class, Number.class)
-                    .map(specificSubtype -> field.getContext().resolveType(specificSubtype))
+                    .map(specificSubtype -> field.getContext().resolve(specificSubtype))
                     .collect(Collectors.toList());
         }
         return null;
