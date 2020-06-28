@@ -19,10 +19,12 @@
 [4.1 Features](#41-features)  
 [4.2 Usage](#42-usage)
 
-[5. Swagger 1.5 Module](#5-swagger-2-module)  
+[5. Swagger 2 Module](#5-swagger-2-module)  
 [5.1 Features](#51-features)  
 [5.2 Usage](#52-usage)
 
-[6. FAQ](#6-faq)
+[6. Maven Plugin](#6-maven-plugin)
 
-[7. Motivation](#7-motivation)  
+[7. FAQ](#7-faq)
+
+[8. Motivation](#8-motivation)
