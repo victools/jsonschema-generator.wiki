@@ -40,13 +40,14 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | Include `public` non-`static` non-`void` methods in an object's `properties` for which no field exists that fulfills the usual getter naming conventions | No non-`static`/non-`void`/non-getter methods are included in an object's `properties` |
 | 19 | `NULLABLE_FIELDS_BY_DEFAULT` | The schema `type` for a field allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a field does not allow for `null` by default unless some configuration specifically says it is null-able |
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
-| 21 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | Setting the `additionalProperties` attribute in each `Map<K, V>` to a schema representing the declared value type `V` | Omitting the `additionalProperties` attribute in `Map<K, V>` schemas by default (thereby allowing additional properties of any type) unless some configuration specifically says something else |
-| 22 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
-| 23 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
-| 24 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
-| 25 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
-| 26 | `PLAIN_DEFINITION_KEYS` | Ensure that the keys for any `$defs`/`definitions` match the regular expression `^[a-zA-Z0-9\.\-_]+$` (as expected by the OpenAPI specification 3.0) | Ensure that the keys for any `$defs`/`definitions` are URI compatible (as expected by the JSON Schema specification) |
-| 27 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+| 21 | `FIELDS_DERIVED_FROM_ARGUMENTFREE_METHODS` | Include argument-free methods as fields, e.g. the return type of `getName()` will be included as `name` field |
+| 22 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | Setting the `additionalProperties` attribute in each `Map<K, V>` to a schema representing the declared value type `V` | Omitting the `additionalProperties` attribute in `Map<K, V>` schemas by default (thereby allowing additional properties of any type) unless some configuration specifically says something else |
+| 23 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
+| 24 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
+| 25 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
+| 26 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
+| 27 | `PLAIN_DEFINITION_KEYS` | Ensure that the keys for any `$defs`/`definitions` match the regular expression `^[a-zA-Z0-9\.\-_]+$` (as expected by the OpenAPI specification 3.0) | Ensure that the keys for any `$defs`/`definitions` are URI compatible (as expected by the JSON Schema specification) |
+| 28 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
@@ -76,13 +77,14 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 | 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | ✅ | ✅ | ⬜️ |
 | 19 | `NULLABLE_FIELDS_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
 | 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
-| 21 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | ⬜️ | ⬜️ | ⬜️ |
-| 22 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
-| 23 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
-| 24 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
-| 25 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
-| 26 | `PLAIN_DEFINITION_KEYS` | ⬜️ | ⬜️ | ⬜️ |
-| 27 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+| 21 | `FIELDS_DERIVED_FROM_ARGUMENTFREE_METHODS` | ⬜️ | ⬜️ | ⬜️ |
+| 22 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | ⬜️ | ⬜️ | ⬜️ |
+| 23 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
+| 24 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
+| 25 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
+| 26 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
+| 27 | `PLAIN_DEFINITION_KEYS` | ⬜️ | ⬜️ | ⬜️ |
+| 28 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
@@ -151,6 +153,7 @@ As per the introduction of this section, you have various individual configurati
 |   1 | ✅ | ⬜️ | `withIdResolver()` expecting the `"$id"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
 |   2 | ✅ | ⬜️ | `withAnchorResolver()` expecting the `"$anchor"` attribute's value to be returned based on a given `TypeScope` – the first non-`null` value will be applied |
 |   3 | ✅ | ⬜️ | `withPropertySorter()` expecting a `Comparator` for sorting an object's fields and methods in the produced `"properties"` – this replaces any previously given sorting algorithm, i.e. only one `Comparator` can be set – by default, fields are listed before methods with each group in alphabetical order |
+|   4 | ✅ | ⬜️ | `withDefinitionNamingStrategy()` expecting a `SchemaDefinitionNamingStrategy` that defines what keys to assign to subschemas in the `"definitions"`/`"$defs"` and how to adjust them in case of multiple types having the same name and for a subschema's nullable alternative |
 |   4 | ⬜️ | ✅ | `withIgnoreCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be excluded from the generated schema – if any check returns `true`, the field/method will be ignored |
 |   5 | ⬜️ | ✅ | `withRequiredCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` should be included in the `"required"` attribute – if any check returns `true`, the field/method will be deemed `"required"` |
 |   6 | ⬜️ | ✅ | `withNullableCheck()` expecting the indication to be returned whether a given `FieldScope`/`MethodScope` may return `null` and should therefore include `"null"` in the generated schema's `"type"` <ul><li>If there is no check or all of them return `null`, the default will be applied (depending on whether `Option.NULLABLE_FIELDS_BY_DEFAULT`/`Option.NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` were selected)</li><li>If any check returns `true`, the field/method will be deemed nullable</li><li>Otherwise, the field/method will be deemed not-nullable</li></ul> |
@@ -438,14 +441,85 @@ SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(Sc
     .with(module);
 ```
 
-## 6. FAQ
-### 6.1 Is there a Maven/Gradle Plugin?
-There currently is no Gradle Plugin as such, but a basic Maven Plugin does exist and is maintained as part of this library.
-The Maven plugin does allow you to include any Module you like, including one that you created yourself – thereby enabling you to define any kind of configuration and bundling it in a Module to be applied during the Maven Plugin's execution.
+## 6. Maven Plugin
+The [victools:jsonschema-maven-plugin](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-maven-plugin) allows you to incorporate the generation of JSON Schemas from your code into your build process.
+There are a number of basic configuration options as well as the possibility to define any kind of configurations through a `Module` of your own.
 
-For a Gradle build, you may have to resort to the [JavaExec Gradle Plugin](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html) – as per this [StackOverflow answer](https://stackoverflow.com/a/61046794/5127499).
+### 6.1 Target Types to generate Schemas for
+The designated types can be mentioned separately in `<classNames>` and/or included as part of their packages through `<packageNames>`.
+```xml
+<plugin>
+    <groupId>com.github.victools</groupId>
+    <artifactId>jsonschema-maven-plugin</artifactId>
+    <executions>
+        <execution>
+            <goals>
+                <goal>generate</goal>
+            </goals>
+        </execution>
+    </executions>
+    <configuration>
+        <classNames>
+            <className>com.myOrg.myApp.TypeA</className>
+            <className>com.myOrg.myApp.TypeB</className>
+        </classNames>
+        <packageNames>
+            <packageName>com.myOrg.myApp.package1</packageName>
+            <packageName>com.myOrg.myApp.package2</packageName>
+        </packageNames>
+    </configuration>
+</plugin>
+```
 
-### 6.2 What about enums?
+### 6.2 Basic Configuration Options
+There are some additional parameters available in the plugin `<configuration>`:
+
+| # | Tag | Default | Description |
+| --- | --- | --- | --- |
+| 1. | `<schemaFilePath>` | `src/main/resources` | Directory to generate all schemas in |
+| 2. | `<schemaFileName>` | `{0}-schema.json` | Relative path from the `<schemaFilePath>` including the file name pattern. Two placeholders are supported: \
+`{0}` will be replaced with the respective simple class name (e.g. `TypeA`) \
+`{1}` will be replaced with the respective package path (e.g. `com/myOrg/myApp`) in case you want to preserve the original package structure |
+| 3. | `<schemaVersion>` | `DRAFT_7` | JSON Schema version to apply (`DRAFT_6`, `DRAFT_7` or `DRAFT_2019_09`) |
+
+The standard generator [`Option`s](#11-configuration-through-options) can be included via the `<options>` tag:
+```xml
+<options>
+    <preset>FULL_DOCUMENTATION</preset>
+    <enabled>
+        <option>DEFINITIONS_FOR_ALL_OBJECTS</option>
+        <option>FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT</option>
+    </enabled>
+    <disabled>SCHEMA_VERSION_INDICATOR</disabled>
+</options>
+```
+
+### 6.3 Further configurations through Modules
+Through the `<modules>` tag you can include the standard modules – potentially with their `<options>` if there are any:
+```xml
+<modules>
+    <module>
+        <name>Jackson</name>
+        <options>
+            <option>FLATTENED_ENUMS_FROM_JSONVALUE</option>
+        </options>
+    </module>
+</modules>
+```
+You can also group any kind of configurations into a Module of your own and include it via its full class name, e.g.
+```xml
+<modules>
+    <module>
+        <className>com.myOrg.myApp.CustomModule</className>
+    </module>
+</modules>
+```
+
+## 7. FAQ
+### 7.1 Is there a Gradle Plugin?
+There currently is no Gradle Plugin as such, but you could use the [JavaExec Gradle Plugin](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html) – as per this [StackOverflow answer](https://stackoverflow.com/a/61046794/5127499).
+
+### 7.2 What about enums?
 Enums are a special construct for which there are multiple options:
 1. `Option.FLATTENED_ENUMS` (which is part of the `OptionPreset.PLAIN_JSON`)
    - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
@@ -458,11 +532,11 @@ Enums are a special construct for which there are multiple options:
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
 
-### 6.3 Where can I find some more configuration examples?
+### 7.3 Where can I find some more configuration examples?
 Internally, a number of the standard `Option`s are realized via [Individual Configurations](#13-individual-configurations) and/or [Advanced Configurations](#14-advanced-configurations) – grouped into `Module`s.   
 These make for excellent [examples](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator/src/main/java/com/github/victools/jsonschema/generator/impl/module) to get you started into your own setup, if the existing `Option`s do not cover your specific requirements.
 
-### 6.4 How to represent a `Map<K, V>` in a generated schema?
+### 7.4 How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
 The following are the two most common approaches:
  1. Indicate the value type `V` as the expected type for any `"additionalProperties"` by including the `Option.MAP_VALUES_AS_ADDITIONAL_PROPERTIES`.   
@@ -484,7 +558,7 @@ configBuilder.forTypesInGeneral()
 ```
 Refer to https://json-schema.org/understanding-json-schema/reference/regular_expressions.html for a description of how to build valid patterns.
 
-### 6.5 How to populate `default` values?
+### 7.5 How to populate `default` values?
 The short answer is: via the `withDefaultResolver()` – one of the [Individual Configurations](#13-individual-configurations).   
 The exact details depend on how the `default` value can be determined.
 1. If the `default` value is explicitly stated via some kind of annotation, it might be as simple as this:
@@ -516,7 +590,7 @@ configBuilder.forFields().withDefaultResolver(field -> {
 });
 ```
 
-## 7. Motivation
+## 8. Motivation
 This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that?). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
 
 The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. In reality this means quite often: customers can configure it themselves but will still ask us/me to provide those expression. However, that poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
