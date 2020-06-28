@@ -386,16 +386,66 @@ SwaggerModule module = new SwaggerModule(
 SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09)
     .with(module);
 ```
+## 5. Swagger 2 Module
+### 5.1 Features
+The [victools:jsonschema-module-swagger-2](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-module-swagger-2) provides a number of standard configurations for deriving JSON Schema attributes from OpenAPI/`swagger` (2.x) `@Schema` annotations.
 
-## 5. FAQ
-### 5.1 Is there a Maven/Gradle Plugin?
-There currently is no Maven or Gradle Plugin as such. Due to the flexibility in how the schema generation can be configured, such a plugin would most likely only support a very limited range of configuration options.
+ 1. From `@Schema(description = …)` on types in general, derive `"description"`.
+ 2. From `@Schema(title = …)` on types in general, derive `"title"`.
+ 3. From `@Schema(subTypes = …)` on types in general, derive `"anyOf"` alternatives.
+ 4. From `@Schema(anyOf = …)` on types in general (as alternative to `subTypes`), derive `"anyOf"` alternatives.
+ 5. From `@Schema(name = …)` on types in general, derive the keys/names in `"definitions"`/`"$defs"`.
+ 6. From `@Schema(description = …)` on fields/methods, derive `"description"`.
+ 7. From `@Schema(title = …)` on fields/methods, derive `"title"`.
+ 8. From `@Schema(implementation = …)` on fields/methods, override represented type.
+ 9. From `@Schema(hidden = true)` on fields/methods, skip certain properties.
+10. From `@Schema(name = …)` on fields/methods, override property names.
+11. From `@Schema(ref = …)` on fields/methods, replace subschema with `"$ref"` to external/separate schema.
+12. From `@Schema(allOf = …)` on fields/methods, include `"allOf"` parts.
+13. From `@Schema(not = …)` on fields/methods, include the indicated `"not"` subschema.
+14. From `@Schema(required = true)` on fields/methods, mark property as `"required"` in the schema containing the property.
+15. From `@Schema(requiredProperties = …)` on fields/methods, derive its `"required"` properties.
+16. From `@Schema(minProperties = …)` on fields/methods, derive its `"minProperties"`.
+17. From `@Schema(maxProperties = …)` on fields/methods, derive its `"maxProperties"`.
+18. From `@Schema(nullable = true)` on fields/methods, include `null` in its `"type"`.
+19. From `@Schema(allowableValues = …)` on fields/methods, derive its `"const"`/`"enum"`.
+20. From `@Schema(defaultValue = …)` on fields/methods, derive its `"default"`.
+21. From `@Schema(minLength = …)` on fields/methods, derive its `"minLength"`.
+22. From `@Schema(maxLength = …)` on fields/methods, derive its `"maxLength"`.
+23. From `@Schema(format = …)` on fields/methods, derive its `"format"`.
+24. From `@Schema(pattern = …)` on fields/methods, derive its `"pattern"`.
+25. From `@Schema(multipleOf = …)` on fields/methods, derive its `"multipleOf"`.
+26. From `@Schema(minimum = …, exclusiveMinimum = …)` on fields/methods, derive its `"minimum"`/`"exclusiveMinimum"`.
+27. From `@Schema(maximum = …, exclusiveMaximum = …)` on fields/methods, derive its `"maximum"`/`"exclusiveMaximum"`.
+28. From `@ArraySchema(minItems = …)` on fields/methods, derive its `"minItems"`.
+29. From `@ArraySchema(maxItems = …)` on fields/methods, derive its `"maxItems"`.
+30. From `@ArraySchema(uniqueItems = …)` on fields/methods, derive its `"uniqueItems"`.
 
-For generating schemas as part of your build process, you still have the option of defining your own `main` class in which you generate the desired JSON Schema(s). This `main` class could then be executed during the build process through existing generic plugins, e.g.
-1. For a Maven build, that could be achieved through the [Exec Maven Plugin](https://www.mojohaus.org/exec-maven-plugin/usage.html).
-2. For a Gradle build, that could be achieved through the [JavaExec Gradle Plugin](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html) – as per this [StackOverflow answer](https://stackoverflow.com/a/61046794/5127499).
+Schema attributes derived from `@Schema`/`@ArraySchema` on fields are also applied to their respective getter methods.
+Schema attributes derived from `@Schema`/`@ArraySchema` on getter methods are also applied to their associated fields.
 
-### 5.2 What about enums?
+### 5.2 Usage
+Passing into `SchemaGeneratorConfigBuilder.with(Module)`.
+
+```java
+import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
+import com.github.victools.jsonschema.generator.SchemaVersion;
+import com.github.victools.jsonschema.module.swagger2.Swagger2Module;
+```
+```java
+Swagger2Module module = new Swagger2Module();
+SchemaGeneratorConfigBuilder configBuilder = new SchemaGeneratorConfigBuilder(SchemaVersion.DRAFT_2019_09)
+    .with(module);
+```
+
+## 6. FAQ
+### 6.1 Is there a Maven/Gradle Plugin?
+There currently is no Gradle Plugin as such, but a basic Maven Plugin does exist and is maintained as part of this library.
+The Maven plugin does allow you to include any Module you like, including one that you created yourself – thereby enabling you to define any kind of configuration and bundling it in a Module to be applied during the Maven Plugin's execution.
+
+For a Gradle build, you may have to resort to the [JavaExec Gradle Plugin](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.JavaExec.html) – as per this [StackOverflow answer](https://stackoverflow.com/a/61046794/5127499).
+
+### 6.2 What about enums?
 Enums are a special construct for which there are multiple options:
 1. `Option.FLATTENED_ENUMS` (which is part of the `OptionPreset.PLAIN_JSON`)
    - This defines an enum as `{ "type": "string", "enum": ["VALUE1", "VALUE2"] }` with the `name()` method being called on each possible enum value.
@@ -408,11 +458,11 @@ Enums are a special construct for which there are multiple options:
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONVALUE`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonValue` annotated method.
    - `JacksonOption.FLATTENED_ENUMS_FROM_JSONPROPERTY`, behaving like `Option.FLATTENED_ENUMS` but looking-up the respective values via the `@JsonProperty` annotation on each enum value/constant.
 
-### 5.3 Where can I find some more configuration examples?
+### 6.3 Where can I find some more configuration examples?
 Internally, a number of the standard `Option`s are realized via [Individual Configurations](#13-individual-configurations) and/or [Advanced Configurations](#14-advanced-configurations) – grouped into `Module`s.   
 These make for excellent [examples](https://github.com/victools/jsonschema-generator/tree/master/jsonschema-generator/src/main/java/com/github/victools/jsonschema/generator/impl/module) to get you started into your own setup, if the existing `Option`s do not cover your specific requirements.
 
-### 5.4 How to represent a `Map<K, V>` in a generated schema?
+### 6.4 How to represent a `Map<K, V>` in a generated schema?
 By default, a `Map` will be treated like any other type – i.e. most likely a simple `{ "type": "object" }` without many further details if you use the `OptionPreset.PLAIN_JSON` or otherwise ignore methods.
 The following are the two most common approaches:
  1. Indicate the value type `V` as the expected type for any `"additionalProperties"` by including the `Option.MAP_VALUES_AS_ADDITIONAL_PROPERTIES`.   
@@ -434,7 +484,7 @@ configBuilder.forTypesInGeneral()
 ```
 Refer to https://json-schema.org/understanding-json-schema/reference/regular_expressions.html for a description of how to build valid patterns.
 
-### 5.5 How to populate `default` values?
+### 6.5 How to populate `default` values?
 The short answer is: via the `withDefaultResolver()` – one of the [Individual Configurations](#13-individual-configurations).   
 The exact details depend on how the `default` value can be determined.
 1. If the `default` value is explicitly stated via some kind of annotation, it might be as simple as this:
@@ -466,7 +516,7 @@ configBuilder.forFields().withDefaultResolver(field -> {
 });
 ```
 
-## 6. Motivation
+## 7. Motivation
 This started out as (and still is) a personal project. After writing Java code professionally for over a decade, I am more and more consumed with rather theoretical work in my role as a business analyst and product owner – i.e. writing specifications instead of code. However, my past still causes me to research available libraries and components when coming up with ideas for new features, based on which I can then (at least try to) write "realistic" specifications, i.e. features that can be feasibly implemented without requiring our developers to create something from scratch (who'd want to spend their valuable time and resources for that?). Open Source is awesome! Unfortunately, such research does not always yield satisfying results.
 
 The background for this particular requirement was very close to my heart as it affected me personally quite often. I'm working at Torque IT Solutions – a small company that puts a lot of emphasis on providing software products instead of building custom applications for each customer. That means, such a product needs to be generic enough to be a fit for every customer. Amongst other things, we do this through heaps of configuration options. In order to achieve the desired flexibility, these configurations are sometimes very technical. E.g. allowing our customers (i.e. users) to define JavaScript expressions based on our own Java DOM. In reality this means quite often: customers can configure it themselves but will still ask us/me to provide those expression. However, that poses the challenge of documenting our DOM in a way that it can be used without having access to the code itself or its JavaDoc.
