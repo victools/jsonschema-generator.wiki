@@ -19,6 +19,10 @@
 [4.1 Features](#41-features)  
 [4.2 Usage](#42-usage)
 
-[5. FAQ](#5-faq)
+[5. Swagger 1.5 Module](#5-swagger-2-module)  
+[5.1 Features](#51-features)  
+[5.2 Usage](#52-usage)
 
-[6. Motivation](#6-motivation)  
+[6. FAQ](#6-faq)
+
+[7. Motivation](#7-motivation)  
