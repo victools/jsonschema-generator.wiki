@@ -447,7 +447,8 @@ The [victools:jsonschema-maven-plugin](https://github.com/victools/jsonschema-ge
 There are a number of basic configuration options as well as the possibility to define any kind of configurations through a `Module` of your own.
 
 ### 6.1 Target Types to generate Schemas for
-The designated types can be mentioned separately in `<classNames>` and/or included as part of their packages through `<packageNames>`.
+The designated types can be mentioned separately (with dots as package separator) or in the form of glob patterns (with `/` as package separator) in `<classNames>` and/or included as part of their packages through `<packageNames>`. Through `<excludeClassNames>` you can further narrow down the type selection.
+
 ```xml
 <plugin>
     <groupId>com.github.victools</groupId>
@@ -460,14 +461,9 @@ The designated types can be mentioned separately in `<classNames>` and/or includ
         </execution>
     </executions>
     <configuration>
-        <classNames>
-            <className>com.myOrg.myApp.TypeA</className>
-            <className>com.myOrg.myApp.TypeB</className>
-        </classNames>
-        <packageNames>
-            <packageName>com.myOrg.myApp.package1</packageName>
-            <packageName>com.myOrg.myApp.package2</packageName>
-        </packageNames>
+        <classNames>com/myOrg/myApp/My*</classNames>
+        <packageNames>com/myOrg/myApp/package?</packageNames>
+        <excludeClassNames>com/myOrg/myApp/**Hidden*</excludeClassNames>
     </configuration>
 </plugin>
 ```
