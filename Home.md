@@ -43,12 +43,13 @@ Various aspects can be toggled on/off by including or excluding respective `Opti
 | 21 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | The schema `type` for a method's return type allows `null` by default unless some configuration specifically says it is not null-able | The schema `type` for a method's return type does not allow for `null` by default unless some configuration specifically says it is null-able |
 | 22 | `FIELDS_DERIVED_FROM_ARGUMENTFREE_METHODS` | Include argument-free methods as fields, e.g. the return type of `getName()` will be included as `name` field | Argument-free methods will be included with the appended parentheses |
 | 23 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | Setting the `additionalProperties` attribute in each `Map<K, V>` to a schema representing the declared value type `V` | Omitting the `additionalProperties` attribute in `Map<K, V>` schemas by default (thereby allowing additional properties of any type) unless some configuration specifically says something else |
-| 24 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
-| 25 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
-| 26 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
-| 27 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
-| 28 | `PLAIN_DEFINITION_KEYS` | Ensure that the keys for any `$defs`/`definitions` match the regular expression `^[a-zA-Z0-9\.\-_]+$` (as expected by the OpenAPI specification 3.0) | Ensure that the keys for any `$defs`/`definitions` are URI compatible (as expected by the JSON Schema specification) |
-| 29 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
+| 24 | `ENUM_KEYWORD_FOR_SINGLE_VALUES` | Using the `enum` keyword for allowed values, even if there is only one. | In case of a single allowed value, use the `const` keyword instead of `enum`. |
+| 25 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | Setting the `additionalProperties` attribute in all object schemas to `false` by default unless some configuration specifically says something else | Omitting the `additionalProperties` attribute in all object schemas by default (thereby allowing any additional properties) unless some configuration specifically says something else |
+| 26 | `DEFINITIONS_FOR_ALL_OBJECTS` | Include an entry in the `$defs`/`definitions` for each encountered object type that is not explicitly declared as "inline" via a custom definition | Only include those entries in the `$defs`/`definitions` for object types that are referenced more than once and which are not explicitly declared as "inline" via a custom definition |
+| 27 | `DEFINITION_FOR_MAIN_SCHEMA` | Include an entry in the `$defs`/`definitions` for the main/target type and a corresponding `$ref` on the top level (which is only valid from Draft 2019-09 onward). | Define the main/target type "inline". |
+| 28 | `INLINE_ALL_SCHEMAS` | Do not include any `$defs`/`definitions` but rather define all sub-schemas "inline" – however, this results in an exception being thrown if the given type contains any kind of circular reference | Depending on whether `DEFINITIONS_FOR_ALL_OBJECTS` is included or excluded. |
+| 29 | `PLAIN_DEFINITION_KEYS` | Ensure that the keys for any `$defs`/`definitions` match the regular expression `^[a-zA-Z0-9\.\-_]+$` (as expected by the OpenAPI specification 3.0) | Ensure that the keys for any `$defs`/`definitions` are URI compatible (as expected by the JSON Schema specification) |
+| 30 | `ALLOF_CLEANUP_AT_THE_END` | At the very end of the schema generation reduce `allOf` wrappers where it is possible without overwriting any attributes – this also affects the results from custom definitions | Do not attempt to reduce `allOf` wrappers but preserve them as they were generated regardless of them being necessary or not |
 
 For your convenience, there are three `OptionPreset`s containing a number of these `Option`s – but you can create `OptionPreset`s of your own to provide it in the `SchemaGeneratorConfigBuilder`'s constructor.  
 Below, you can find the lists of `Option`s included/excluded in the respective standard `OptionPreset`s:
@@ -60,32 +61,34 @@ Below, you can find the lists of `Option`s included/excluded in the respective s
 | --- | --- | --- | --- | --- |
 |  1 | `SCHEMA_VERSION_INDICATOR` | ⬜️ | ⬜️ | ✅ |
 |  2 | `ADDITIONAL_FIXED_TYPES` | ⬜️ | ⬜️ | ✅ |
-|  3 | `SIMPLIFIED_ENUMS` | ✅ | ✅ | ⬜️ |
-|  4 | `FLATTENED_ENUMS` | ⬜️ | ⬜️ | ✅ |
-|  5 | `FLATTENED_ENUMS_FROM_TOSTRING` | ⬜️ | ⬜️ | ⬜️ |
-|  6 | `SIMPLIFIED_OPTIONALS` | ✅ | ✅ | ⬜️ 
-|  7 | `FLATTENED_OPTIONALS` | ⬜️ | ⬜️ | ✅ |
-|  8 | `VALUES_FROM_CONSTANT_FIELDS` | ✅ | ✅ | ✅ |
-|  9 | `PUBLIC_STATIC_FIELDS` | ✅ | ✅ | ⬜️ |
-| 10 | `PUBLIC_NONSTATIC_FIELDS` | ✅ | ✅ | ✅ |
-| 11 | `NONPUBLIC_STATIC_FIELDS` | ✅ | ⬜️ | ⬜️ |
-| 12 | `NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS` | ✅ | ⬜️ | ✅ |
-| 13 | `NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS` | ✅ | ⬜️ | ✅ |
-| 14 | `TRANSIENT_FIELDS` | ✅ | ⬜️ | ⬜️ |
-| 15 | `STATIC_METHODS` | ✅ | ✅ | ⬜️ |
-| 16 | `VOID_METHODS` | ✅ | ✅ | ⬜️ |
-| 17 | `GETTER_METHODS` | ✅ | ✅ | ⬜️ |
-| 18 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | ✅ | ✅ | ⬜️ |
-| 19 | `NULLABLE_FIELDS_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
-| 20 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
-| 21 | `FIELDS_DERIVED_FROM_ARGUMENTFREE_METHODS` | ⬜️ | ⬜️ | ⬜️ |
-| 22 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | ⬜️ | ⬜️ | ⬜️ |
-| 23 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
-| 24 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
-| 25 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
-| 26 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
-| 27 | `PLAIN_DEFINITION_KEYS` | ⬜️ | ⬜️ | ⬜️ |
-| 28 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
+|  3 | `EXTRA_OPEN_API_FORMAT_VALUES` | ⬜️ | ⬜️ | ⬜️ |
+|  4 | `SIMPLIFIED_ENUMS` | ✅ | ✅ | ⬜️ |
+|  5 | `FLATTENED_ENUMS` | ⬜️ | ⬜️ | ✅ |
+|  6 | `FLATTENED_ENUMS_FROM_TOSTRING` | ⬜️ | ⬜️ | ⬜️ |
+|  7 | `SIMPLIFIED_OPTIONALS` | ✅ | ✅ | ⬜️ 
+|  8 | `FLATTENED_OPTIONALS` | ⬜️ | ⬜️ | ✅ |
+|  9 | `VALUES_FROM_CONSTANT_FIELDS` | ✅ | ✅ | ✅ |
+| 10 | `PUBLIC_STATIC_FIELDS` | ✅ | ✅ | ⬜️ |
+| 11 | `PUBLIC_NONSTATIC_FIELDS` | ✅ | ✅ | ✅ |
+| 12 | `NONPUBLIC_STATIC_FIELDS` | ✅ | ⬜️ | ⬜️ |
+| 13 | `NONPUBLIC_NONSTATIC_FIELDS_WITH_GETTERS` | ✅ | ⬜️ | ✅ |
+| 14 | `NONPUBLIC_NONSTATIC_FIELDS_WITHOUT_GETTERS` | ✅ | ⬜️ | ✅ |
+| 15 | `TRANSIENT_FIELDS` | ✅ | ⬜️ | ⬜️ |
+| 16 | `STATIC_METHODS` | ✅ | ✅ | ⬜️ |
+| 17 | `VOID_METHODS` | ✅ | ✅ | ⬜️ |
+| 18 | `GETTER_METHODS` | ✅ | ✅ | ⬜️ |
+| 19 | `NONSTATIC_NONVOID_NONGETTER_METHODS` | ✅ | ✅ | ⬜️ |
+| 20 | `NULLABLE_FIELDS_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
+| 21 | `NULLABLE_METHOD_RETURN_VALUES_BY_DEFAULT` | ✅ | ⬜️ | ⬜️ |
+| 22 | `FIELDS_DERIVED_FROM_ARGUMENTFREE_METHODS` | ⬜️ | ⬜️ | ⬜️ |
+| 23 | `MAP_VALUES_AS_ADDITIONAL_PROPERTIES` | ⬜️ | ⬜️ | ⬜️ |
+| 24 | `ENUM_KEYWORD_FOR_SINGLE_VALUES` | ⬜️ | ⬜️ | ⬜️ |
+| 25 | `FORBIDDEN_ADDITIONAL_PROPERTIES_BY_DEFAULT` | ⬜️ | ⬜️ | ⬜️ |
+| 26 | `DEFINITIONS_FOR_ALL_OBJECTS` | ⬜️ | ⬜️ | ⬜️ |
+| 27 | `DEFINITION_FOR_MAIN_SCHEMA` | ⬜️ | ⬜️ | ⬜️ |
+| 28 | `INLINE_ALL_SCHEMAS` | ⬜️ | ⬜️ | ⬜️ |
+| 29 | `PLAIN_DEFINITION_KEYS` | ⬜️ | ⬜️ | ⬜️ |
+| 30 | `ALLOF_CLEANUP_AT_THE_END` | ✅ | ✅ | ✅ |
 
 Via `SchemaGeneratorConfigBuilder.with(Option...)` and `SchemaGeneratorConfigBuilder.without(Option...)` you can add/remove `Option`s – using the respective `OptionPreset` only as a baseline, thereby reducing the number of `Option`s you need to mention individually.
 
